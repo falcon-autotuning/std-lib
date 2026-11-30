@@ -1,8 +1,8 @@
 #include <cstdlib>
+#include <falcon-core/physics/device_structures/Connection.hpp>
 #include <falcon-database/DatabaseConnection.hpp>
 #include <falcon-database/SnapshotManager.hpp>
 #include <falcon-typing/FFIHelpers.hpp>
-#include <falcon-core/physics/device_structures/Connection.hpp>
 #include <mutex>
 
 using namespace falcon::typing;
@@ -13,6 +13,45 @@ using namespace falcon_core::physics::device_structures;
 namespace {
 std::shared_ptr<AdminDatabaseConnection> g_db_conn;
 std::once_flag g_db_init_flag;
+
+void pack_array_result(std::shared_ptr<ArrayValue> arr, FalconResultSlot *out,
+                       int32_t *oc) {
+  out[0] = {};
+  out[0].tag = FALCON_TYPE_OPAQUE;
+  out[0].value.opaque.type_name = "Array";
+  out[0].value.opaque.ptr =
+      new std::shared_ptr<void>(std::static_pointer_cast<void>(arr));
+
+  out[0].value.opaque.deleter = [](void *p) {
+    delete static_cast<std::shared_ptr<void> *>(p);
+  };
+
+  *oc = 1;
+}
+
+RuntimeValue wrap_dchar_as_struct(std::shared_ptr<DeviceCharacteristic> dchar) {
+  auto inst = std::make_shared<StructInstance>("DeviceCharacteristic");
+
+  inst->native_handle = std::static_pointer_cast<void>(dchar);
+
+  return inst;
+}
+
+void pack_dchar_array(std::vector<DeviceCharacteristic> chars,
+                      FalconResultSlot *out, int32_t *oc) {
+  std::vector<RuntimeValue> values;
+  values.reserve(chars.size());
+
+  for (auto &dchar : chars) {
+    values.push_back(
+        wrap_dchar_as_struct(std::make_shared<DeviceCharacteristic>(dchar)));
+  }
+
+  auto arr =
+      std::make_shared<ArrayValue>("DeviceCharacteristic", std::move(values));
+
+  pack_array_result(arr, out, oc);
+}
 
 void initialize_database() {
   try {
@@ -33,7 +72,9 @@ std::shared_ptr<AdminDatabaseConnection> get_global_database() {
 std::shared_ptr<AdminDatabaseConnection> require_database() {
   auto db = get_global_database();
   if (!db) {
-    throw std::runtime_error("No database connection string provided. Either pass a connection string explicitly or set FALCON_DATABASE_URL environment variable.");
+    throw std::runtime_error(
+        "No database connection string provided. Either pass a connection "
+        "string explicitly or set FALCON_DATABASE_URL environment variable.");
   }
   return db;
 }
@@ -259,36 +300,6 @@ void STRUCTDeviceCharacteristicSetUncertainty(const FalconParamEntry *p,
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// DeviceCharacteristicList
-// ────────────────────────────────────────────────────────────────────────────
-using DeviceCharacteristicList = std::vector<DeviceCharacteristic>;
-
-extern "C" {
-void STRUCTDeviceCharacteristicListSize(const FalconParamEntry *p, int32_t pc,
-                                        FalconResultSlot *out, int32_t *oc) {
-  auto list = get_opaque<DeviceCharacteristicList>(p, pc, "this");
-  pack_results(FunctionResult{(int64_t)list->size()}, out, 16, oc);
-}
-void STRUCTDeviceCharacteristicListGet(const FalconParamEntry *p, int32_t pc,
-                                       FalconResultSlot *out, int32_t *oc) {
-  auto pm = unpack_params(p, pc);
-  int64_t idx = std::get<int64_t>(pm.at("index"));
-  auto list = get_opaque<DeviceCharacteristicList>(p, pc, "this");
-
-  auto result_sp = std::make_shared<DeviceCharacteristic>(list->at(idx));
-  out[0] = {};
-  out[0].tag = FALCON_TYPE_OPAQUE;
-  out[0].value.opaque.type_name = "DeviceCharacteristic";
-  out[0].value.opaque.ptr =
-      new std::shared_ptr<DeviceCharacteristic>(result_sp);
-  out[0].value.opaque.deleter = [](void *q) {
-    delete static_cast<std::shared_ptr<DeviceCharacteristic> *>(q);
-  };
-  *oc = 1;
-}
-}
-
-// ────────────────────────────────────────────────────────────────────────────
 // DeviceCharacteristicQuery
 // ────────────────────────────────────────────────────────────────────────────
 extern "C" {
@@ -396,19 +407,6 @@ static void pack_dchar_opt(std::optional<DeviceCharacteristic> opt,
   }
 }
 
-static void pack_dchar_list(std::vector<DeviceCharacteristic> list,
-                            FalconResultSlot *out, int32_t *oc) {
-  auto l = std::make_shared<DeviceCharacteristicList>(std::move(list));
-  out[0] = {};
-  out[0].tag = FALCON_TYPE_OPAQUE;
-  out[0].value.opaque.type_name = "DeviceCharacteristicList";
-  out[0].value.opaque.ptr = new std::shared_ptr<DeviceCharacteristicList>(l);
-  out[0].value.opaque.deleter = [](void *q) {
-    delete static_cast<std::shared_ptr<DeviceCharacteristicList> *>(q);
-  };
-  *oc = 1;
-}
-
 extern "C" {
 void GetByName(const FalconParamEntry *p, int32_t pc, FalconResultSlot *out,
                int32_t *oc) {
@@ -419,7 +417,7 @@ void GetByName(const FalconParamEntry *p, int32_t pc, FalconResultSlot *out,
 
 void GetAll(const FalconParamEntry *p, int32_t pc, FalconResultSlot *out,
             int32_t *oc) {
-  pack_dchar_list(require_database()->get_all(), out, oc);
+  pack_dchar_array(require_database()->get_all(), out, oc);
 }
 
 void GetByHashRange(const FalconParamEntry *p, int32_t pc,
@@ -427,13 +425,13 @@ void GetByHashRange(const FalconParamEntry *p, int32_t pc,
   auto pm = unpack_params(p, pc);
   auto h1 = std::get<std::string>(pm.at("hash_start"));
   auto h2 = std::get<std::string>(pm.at("hash_end"));
-  pack_dchar_list(require_database()->get_by_hash_range(h1, h2), out, oc);
+  pack_dchar_array(require_database()->get_by_hash_range(h1, h2), out, oc);
 }
 
 void GetByQuery(const FalconParamEntry *p, int32_t pc, FalconResultSlot *out,
                 int32_t *oc) {
   auto q = get_opaque<DeviceCharacteristicQuery>(p, pc, "query");
-  pack_dchar_list(require_database()->get_by_query(*q), out, oc);
+  pack_dchar_array(require_database()->get_by_query(*q), out, oc);
 }
 
 void Count(const FalconParamEntry *p, int32_t pc, FalconResultSlot *out,
@@ -453,8 +451,7 @@ void IsConnected(const FalconParamEntry *p, int32_t pc, FalconResultSlot *out,
       connected = false;
     }
   }
-  pack_results(FunctionResult{connected}, out, 16,
-               oc);
+  pack_results(FunctionResult{connected}, out, 16, oc);
 }
 
 // Write methods

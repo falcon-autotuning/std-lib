@@ -1,4 +1,5 @@
 import "../falconCore/physics/deviceStructures/connection/connection.fal";
+import "../collections/array/array.fal";
 ffimport "database-wrapper.cpp" ("-I/opt/falcon/include/" "-std=c++20") ("-L/opt/falcon/lib" "-lfalcon-database" "-lpqxx")
 
 // ── DeviceCharacteristic ──────────────────────────────────────────────────────
@@ -33,11 +34,6 @@ struct DeviceCharacteristic {
     routine SetTime(int time)                 -> (DeviceCharacteristic d)
 }
 
-struct DeviceCharacteristicList {
-    routine Size()          -> (int count)
-    routine Get(int index)  -> (DeviceCharacteristic dchar)
-}
-
 struct DeviceCharacteristicQuery {
     routine New()                             -> (DeviceCharacteristicQuery q)
     routine SetScope(string scope)            -> (DeviceCharacteristicQuery q)
@@ -65,9 +61,9 @@ struct DeviceCharacteristicQuery {
 // ── Database ──────────────────────────────────────────────────────────────────
 // Read methods
 routine GetByName(string name) -> (DeviceCharacteristic dchar, bool found)
-routine GetAll() -> (DeviceCharacteristicList list)
-routine GetByHashRange(string hash_start, string hash_end) -> (DeviceCharacteristicList list)
-routine GetByQuery(DeviceCharacteristicQuery query) -> (DeviceCharacteristicList list)
+routine GetAll() -> (Array<DeviceCharacteristic> list)
+routine GetByHashRange(string hash_start, string hash_end) -> (Array<DeviceCharacteristic> list)
+routine GetByQuery(DeviceCharacteristicQuery query) -> (Array<DeviceCharacteristic> list)
 routine Count() -> (int count)
 routine IsConnected() -> (bool connected)
 

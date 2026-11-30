@@ -389,7 +389,7 @@ autotuner SetterChainingTests -> (int passed, int failed) {
     }
 }
 
-// ───────────��─────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
 // Suite 6: DeviceCharacteristic Connection Setters and Getters
 // ─────────────────────────────────────────────────────────────────────────────
 autotuner ConnectionSettersTests -> (int passed, int failed) {
@@ -615,8 +615,8 @@ autotuner ReadTests -> (int passed, int failed) {
         if (!conn) {
             -> __end(runner, t);
         }
-        DeviceCharacteristicList list = database::GetAll();
-        Error err = t.ExpectTrue(true, "GetAll returns DeviceCharacteristicList");
+        Array<DeviceCharacteristic> list = database::GetAll();
+        Error err = t.ExpectTrue(true, "GetAll returns Array<DeviceCharacteristic>");
         -> __end(runner, t);
     }
 
@@ -625,7 +625,7 @@ autotuner ReadTests -> (int passed, int failed) {
         if (!conn) {
             -> __end(runner, t);
         }
-        DeviceCharacteristicList list = database::GetAll();
+        Array<DeviceCharacteristic> list = database::GetAll();
         int size = list.Size();
         Error err = t.ExpectIntGt(size, -1, "List size is non-negative");
         -> __end(runner, t);
@@ -659,8 +659,8 @@ autotuner ReadTests -> (int passed, int failed) {
         if (!conn) {
             -> __end(runner, t);
         }
-        DeviceCharacteristicList list = database::GetByHashRange("00000000", "1111");
-        Error err = t.ExpectTrue(true, "GetByHashRange returns DeviceCharacteristicList");
+        Array<DeviceCharacteristic> list = database::GetByHashRange("00000000", "1111");
+        Error err = t.ExpectTrue(true, "GetByHashRange returns Array<DeviceCharacteristic>");
         -> __end(runner, t);
     }
 
@@ -669,7 +669,7 @@ autotuner ReadTests -> (int passed, int failed) {
         if (!conn) {
             -> __end(runner, t);
         }
-        DeviceCharacteristicList list = database::GetByHashRange("00000000", "111");
+        Array<DeviceCharacteristic> list = database::GetByHashRange("00000000", "111");
         int size = list.Size();
         Error err = t.ExpectIntGt(size, -1, "Hash range query returns non-negative list size");
         -> __end(runner, t);
@@ -682,8 +682,8 @@ autotuner ReadTests -> (int passed, int failed) {
         }
         DeviceCharacteristicQuery q = DeviceCharacteristicQuery.New();
         q = q.SetScope("test_query_scope");
-        DeviceCharacteristicList list = database::GetByQuery(q);
-        Error err = t.ExpectTrue(true, "GetByQuery returns DeviceCharacteristicList");
+        Array<DeviceCharacteristic> list = database::GetByQuery(q);
+        Error err = t.ExpectTrue(true, "GetByQuery returns Array<DeviceCharacteristic>");
         -> __end(runner, t);
     }
 
@@ -694,7 +694,7 @@ autotuner ReadTests -> (int passed, int failed) {
         }
         DeviceCharacteristicQuery q = DeviceCharacteristicQuery.New();
         q = q.SetScope("nonexistent_scope_xyz_999");
-        DeviceCharacteristicList list = database::GetByQuery(q);
+        Array<DeviceCharacteristic> list = database::GetByQuery(q);
         int size = list.Size();
         Error err = t.ExpectIntEq(size, 0, "Query for nonexistent scope returns empty list");
         -> __end(runner, t);
@@ -776,7 +776,7 @@ autotuner FullLifecycleTests -> (int passed, int failed) {
         // Query by scope
         DeviceCharacteristicQuery q = DeviceCharacteristicQuery.New();
         q = q.SetScope("shared_query_scope");
-        DeviceCharacteristicList results = database::GetByQuery(q);
+        Array<DeviceCharacteristic> results = database::GetByQuery(q);
         int result_count = results.Size();
         
         Error err = t.ExpectIntGt(result_count, 0, "Query successfully finds characteristics by scope");
@@ -797,7 +797,7 @@ autotuner FullLifecycleTests -> (int passed, int failed) {
         database::Insert(created);
         
         // Get all characteristics
-        DeviceCharacteristicList all_list = database::GetAll();
+        Array<DeviceCharacteristic> all_list = database::GetAll();
         int list_size = all_list.Size();
         
         if (list_size > 0) {
@@ -950,90 +950,6 @@ autotuner QueryGettersTests -> (int passed, int failed) {
         string final = q.GetName();
         string final_extra = q.GetExtra();
         Error err = t.ExpectTrue(true, "Get methods return latest set values after multiple calls");
-        -> __end(runner, t);
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Suite 11: DeviceCharacteristicList Operations
-// ─────────────────────────────────────────────────────────────────────────────
-autotuner DeviceCharacteristicListTests -> (int passed, int failed) {
-    passed = 0; failed = 0;
-    start -> __init;
-
-    state test_list_size (TestRunner runner, TestContext t) {
-        bool conn = database::IsConnected();
-        if (!conn) {
-            -> __end(runner, t);
-        }
-        DeviceCharacteristicList list = database::GetAll();
-        int size = list.Size();
-        Error err = t.ExpectIntGt(size, -1, "List.Size() returns non-negative value");
-        -> __end(runner, t);
-    }
-
-    state test_list_get_first_element (TestRunner runner, TestContext t) {
-        bool conn = database::IsConnected();
-        if (!conn) {
-            -> __end(runner, t);
-        }
-        DeviceCharacteristicList list = database::GetAll();
-        int size = list.Size();
-        
-        if (size > 0) {
-            DeviceCharacteristic dchar = list.Get(0);
-            Error err = t.ExpectTrue(true, "List.Get(0) returns first element");
-        }
-        
-        Error err2 = t.ExpectTrue(true, "List.Get() tested for first element");
-        -> __end(runner, t);
-    }
-
-    state test_list_get_with_valid_index (TestRunner runner, TestContext t) {
-        bool conn = database::IsConnected();
-        if (!conn) {
-            -> __end(runner, t);
-        }
-        DeviceCharacteristicList list = database::GetAll();
-        int size = list.Size();
-        
-        if (size > 1) {
-            DeviceCharacteristic dchar = list.Get(1);
-            Error err = t.ExpectTrue(true, "List.Get(1) returns second element");
-        }
-        
-        Error err2 = t.ExpectTrue(true, "List.Get() tested for valid index");
-        -> __end(runner, t);
-    }
-
-    state test_list_get_element_attributes (TestRunner runner, TestContext t) {
-        bool conn = database::IsConnected();
-        if (!conn) {
-            -> __end(runner, t);
-        }
-        DeviceCharacteristicList list = database::GetAll();
-        int size = list.Size();
-        
-        if (size > 0) {
-            DeviceCharacteristic dchar = list.Get(0);
-            string name = dchar.GetName();
-            string scope = dchar.GetScope();
-            string hash = dchar.GetHash();
-            int time = dchar.GetTime();
-            string devicestate= dchar.GetState();
-            string unit = dchar.GetUnitName();
-            string value = dchar.GetValue();
-            string extra = dchar.GetExtra();
-            float uncertainty = dchar.GetUncertainty();
-            Connection bg = dchar.GetBarrierGate();
-            Connection pg = dchar.GetPlungerGate();
-            Connection rg = dchar.GetReservoirGate();
-            Connection sg = dchar.GetScreeningGate();
-            
-            Error err = t.ExpectTrue(true, "All getter methods work on list elements");
-        }
-        
-        Error err2 = t.ExpectTrue(true, "List element getter methods tested");
         -> __end(runner, t);
     }
 }
@@ -1206,7 +1122,7 @@ autotuner SnapshotTests -> (int passed, int failed) {
     }
 }
 
-// ────────────────���────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
 // Suite 15: Integration Tests - End-to-End Workflows
 // ─────────────────────────────────────────────────────────────────────────────
 autotuner IntegrationTests -> (int passed, int failed) {
@@ -1243,7 +1159,7 @@ autotuner IntegrationTests -> (int passed, int failed) {
         }
         
         // Get a reference entry first
-        DeviceCharacteristicList all_list = database::GetAll();
+        Array<DeviceCharacteristic> all_list = database::GetAll();
         int all_size = all_list.Size();
         
         if (all_size > 0) {
@@ -1253,7 +1169,7 @@ autotuner IntegrationTests -> (int passed, int failed) {
             // Now query by that scope
             DeviceCharacteristicQuery q = DeviceCharacteristicQuery.New();
             q = q.SetScope(ref_scope);
-            DeviceCharacteristicList query_list = database::GetByQuery(q);
+            Array<DeviceCharacteristic> query_list = database::GetByQuery(q);
             int query_size = query_list.Size();
             
             Error err = t.ExpectIntGt(query_size, 0, "Query by existing scope returns results");
@@ -1308,7 +1224,7 @@ autotuner IntegrationTests -> (int passed, int failed) {
         // Query by scope
         DeviceCharacteristicQuery q = DeviceCharacteristicQuery.New();
         q = q.SetScope("workflow_scope");
-        DeviceCharacteristicList results = database::GetByQuery(q);
+        Array<DeviceCharacteristic> results = database::GetByQuery(q);
         int result_count = results.Size();
         
         // Retrieve and modify each result
@@ -1352,7 +1268,7 @@ autotuner IntegrationTests -> (int passed, int failed) {
         DeviceCharacteristicQuery q = DeviceCharacteristicQuery.New();
         q = q.SetScope("filter_scope")
              .SetExtra("important");
-        DeviceCharacteristicList results = database::GetByQuery(q);
+        Array<DeviceCharacteristic> results = database::GetByQuery(q);
         int result_count = results.Size();
         
         Error err = t.ExpectIntGt(result_count, -1, "Query with extra filter returns results");
