@@ -4,7 +4,7 @@ maintainer: Falcon Team
 github: falcon-autotuning/std-lib
 license: ""
 ffi:
-  build/math-wrapper.so: ""
+  build/math-wrapper.so: sha256:aa9c088dc0fee146f82f3866bd2c9ebaf16b63b119f7013f30927eee13627306
 dependencies:
   - name: testing
     version: 1.0.0

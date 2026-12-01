@@ -5,4 +5,4 @@ github: "falcon-autotuning/std-lib"
 dependencies: []
 
 ffi:
-  build/database-wrapper.so: sha256:1078f8a6aad856e20ebceb25ab6b43bafa1105951c97064ca82da57fa1f70ce9
+  build/database-wrapper.so: sha256:1a943a3f3bc12b659099529c80dc56b0be6d66fb6b07a0a42f0f02a5a7562910

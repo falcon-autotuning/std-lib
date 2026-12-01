@@ -20,4 +20,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/interpretation-context-wrapper.so: sha256:c7ddbaec51d4f97f8976e8acda3d041e030bc52e5eaf354a847a1528c19306b1
+  build/interpretation-context-wrapper.so: sha256:a8f938ae01ed13d438d3efe7aed6b040184162ff50f6e7642fdd4002c1f1e735

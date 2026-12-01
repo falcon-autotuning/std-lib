@@ -11,4 +11,4 @@ dependencies:
     local_path: "../../../physics/units/symbolUnit/"
 
 ffi:
-  build/device-voltage-state-wrapper.so: sha256:021e4a5b813f4e53ccb568c77a38a077b5553b025860960685df67162c2f32b4
+  build/device-voltage-state-wrapper.so: sha256:6402efb5123f5cfe3d214f0ae7163440da36c3f1be9e6c47234c916b75c69fa5

@@ -32,4 +32,4 @@ dependencies:
     local_path: "../../../testing/"
 
 ffi:
-  build/waveform-wrapper.so: sha256:cf80460de6c7317c3dc4432a5c6df82ce569afa0775b0c98b241e3fe0b957332
+  build/waveform-wrapper.so: sha256:513d43eb6a59c8a43f8f22782f6bc189fef7842fa484366956769481017c4f65

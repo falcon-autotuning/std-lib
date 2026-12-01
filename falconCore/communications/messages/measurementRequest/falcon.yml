@@ -29,4 +29,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/measurement-request-wrapper.so: sha256:0a98b2d36135fb263ae881e003f9e0a4df8cf6a095ba2957724c27e593cf2dd8
+  build/measurement-request-wrapper.so: sha256:74acdf090075a178aa1eda356e556e2682313b3a9326dc93a0a607648602c8b6

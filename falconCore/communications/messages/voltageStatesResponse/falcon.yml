@@ -11,4 +11,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/voltage-states-response-wrapper.so: sha256:8214d5b533db2b34845f8b7a52536d0544ad89cda71627932b7854710724afd4
+  build/voltage-states-response-wrapper.so: sha256:28745d20f15ad8da745d81d664733858d6cc2679be5a9b8e1843b17a45d30da7

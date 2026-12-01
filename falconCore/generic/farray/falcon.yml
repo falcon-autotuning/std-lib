@@ -8,4 +8,4 @@ dependencies:
     local_path: "../../../testing/"
 
 ffi:
-  build/farray-wrapper.so: sha256:61f99de8d253531ebe34844c479e94d3ae991ff5c32bbdfb6905f85dad60c3f0
+  build/farray-wrapper.so: sha256:6998adea2fec13d3d3eb5984cd64651b73432b3f3bda8c7b8a9fd2e4fe996517

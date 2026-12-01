@@ -20,4 +20,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/coupled-labelled-domain-wrapper.so: sha256:4008438104cc223296b76b5ef71a2c7072dcfd333234c30692970a0013674c1a
+  build/coupled-labelled-domain-wrapper.so: sha256:61fc475d72420e280d0bbc874481c84c81ecceddf7fe079b28053632cff93833

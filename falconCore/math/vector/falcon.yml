@@ -23,4 +23,4 @@ dependencies:
     local_path: "../../../testing/"
 
 ffi:
-  build/vector-wrapper.so: sha256:469c8f8c34567fb08af320d9f0a5baf409246e3f8e9a8e7f41665cd9abe8f52b
+  build/vector-wrapper.so: sha256:99391d60dee93a2bdb98ae308c1c8ef253d4920082d248124ab6c4ca1cef59e4

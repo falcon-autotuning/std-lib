@@ -14,4 +14,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/discrete-space-wrapper.so: sha256:c93c0f4a85d5302b589b3e6431208e0f5e2442d84812ccf5a16e368aec04d9d0
+  build/discrete-space-wrapper.so: sha256:7d7f52ea45e298736e1ef276b444e420841fde98ba86d7b1ff92fa3b3c262f9a

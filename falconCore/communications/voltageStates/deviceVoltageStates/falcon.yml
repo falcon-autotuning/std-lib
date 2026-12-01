@@ -20,4 +20,4 @@ dependencies:
     local_path: "../../../math/point/"
 
 ffi:
-  build/device-voltage-states-wrapper.so: sha256:1804b843ccd46c48f0eecaf91122367a1ef71091eb9ede90be87bd50f5bcc142
+  build/device-voltage-states-wrapper.so: sha256:f8383d4cbcec09339ae9d65c20f27fa7880bf25f83a6d290afc8f0426357415d

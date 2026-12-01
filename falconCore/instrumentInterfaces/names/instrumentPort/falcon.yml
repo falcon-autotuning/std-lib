@@ -11,4 +11,4 @@ dependencies:
     local_path: "../../../physics/units/symbolUnit/"
 
 ffi:
-  build/instrument-port-wrapper.so: sha256:96355e4ac41ca84186b99d38beca784f51d89de8441ef73456fc5bf6a841b996
+  build/instrument-port-wrapper.so: sha256:c465098dc91d97983484ba443eb420dbeb78ffe5a4b575e4225894268f0949cb

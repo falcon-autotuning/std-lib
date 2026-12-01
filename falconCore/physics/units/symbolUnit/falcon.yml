@@ -4,7 +4,7 @@ maintainer: "falcon-devs"
 github: falcon-autotuning/std-lib
 
 ffi:
-  build/symbol-unit-wrapper.so: sha256:ad227d55a121ffe35e8e05c45561f3135ede191fe2c8a8f4d9e65736fa16fa37
+  build/symbol-unit-wrapper.so: sha256:82966830ddf40e38abd2458890457868b3791243fd16f0c810e53cfd6e4877b2
 dependencies:
   - name: testing
     version: 1.0.0

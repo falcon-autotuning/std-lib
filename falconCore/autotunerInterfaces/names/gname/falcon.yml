@@ -8,4 +8,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/gname-wrapper.so: sha256:3a5217e678fffcf0f74598d09d6e323944df94faf976d34f9ab2481656f1fcaa
+  build/gname-wrapper.so: sha256:d56730b51bb8ac01721e5a939b874d7032b6cbdb0345234c0de26580d86a7a02

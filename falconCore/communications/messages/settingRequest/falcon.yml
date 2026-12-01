@@ -23,4 +23,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/setting-request-wrapper.so: sha256:a9c8148217f30a2560ed4a5d0a0475278ba8d1e452dd366bedcdac9393823bfb
+  build/setting-request-wrapper.so: sha256:a7105c5215c353e8780c047bf8288c4e4140860adda7f08ff96b1246eefa0107
