@@ -9,7 +9,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Find all required packages
 find_package(Armadillo CONFIG REQUIRED)
 find_package(ensmallen CONFIG REQUIRED)
-find_package(falcon-core CONFIG REQUIRED COMPONENTS c-api)
+find_package(falcon-core CONFIG REQUIRED)
 find_package(falcon-typing CONFIG REQUIRED)
 find_package(falcon-routine CONFIG REQUIRED)
 find_package(falcon-database CONFIG REQUIRED)
@@ -25,7 +25,6 @@ target_compile_definitions(falcon_wrapper_base INTERFACE elements=items)
 target_compile_features(falcon_wrapper_base INTERFACE cxx_std_20)
 target_link_libraries(falcon_wrapper_base INTERFACE
     falcon-core::falcon-core
-    falcon-core::falcon-core-c-api
     falcon::falcon-typing
     falcon::falcon-routine
     falcon::falcon-database
