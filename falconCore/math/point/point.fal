@@ -31,10 +31,10 @@ struct Point {
         empty = this.Coordinates().IsEmpty();
     }
     routine Get (connection::Connection key) -> (float value) {
-        value = this.Coordinates().Get(key);
+        value = this.Coordinates().Get(key).Value();
     }
     routine GetOr (connection::Connection key, quantity::Quantity defaultValue) -> (quantity::Quantity value) {
-        value = this.Coordinates().GetOr(key, defaultValue);
+        value = this.Coordinates().GetOr(key, defaultValue).Value();
     }
     routine Remove (connection::Connection key) -> (bool removed)
     routine Clear () -> ()
