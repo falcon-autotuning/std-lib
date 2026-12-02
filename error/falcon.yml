@@ -7,7 +7,7 @@ license: ""
 dependencies:
   - name: testing
     version: 1.0.0
-    local_path: "../../testing/"
+    local_path: "../testing/"
 
 ffi:
   build/error-wrapper.so: sha256:03a2adb2c28a4b71a20235fe46813b7f1938cbf69981b9ce013d423fb970a7d9
