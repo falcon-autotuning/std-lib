@@ -11,4 +11,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/discretizer-wrapper.so: sha256:d8b45959b1f4a02c0188f896f9cd65e6d05c538bf720c1e1697c41a22830c89e
+  build/discretizer-wrapper.so: sha256:1c00268168d06da8d6855c5b482b680a6da5a596cf874bdbebcdec2926518e79

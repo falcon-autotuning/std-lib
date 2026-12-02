@@ -4,8 +4,8 @@ maintainer: falcon-devs
 github: falcon-autotuning/std-lib
 license: ""
 ffi:
-  build/connection-wrapper.so: sha256:67dfb352ea0a0129b445509b688ed781b2c2619cb61c6d8ffcdb8e2ce93ca150
-  build/connection-wrapper.so: sha256:67dfb352ea0a0129b445509b688ed781b2c2619cb61c6d8ffcdb8e2ce93ca150
+  build/connection-wrapper.so: sha256:49ad8ded73e6c9ed00b34b26f08bf061c3c89484106e7a50b933fc70d0d7bfde
+  build/connection-wrapper.so: sha256:49ad8ded73e6c9ed00b34b26f08bf061c3c89484106e7a50b933fc70d0d7bfde
 dependencies:
   - name: testing
     version: 1.0.0

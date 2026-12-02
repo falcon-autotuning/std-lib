@@ -4,7 +4,7 @@ maintainer: falcon-devs
 github: ""
 license: ""
 ffi:
-  build/config-wrapper.so: sha256:2bb58dbb511f6fce38fde700204df8f6a459ed219e4d6aa00f5065c2a0f89512
+  build/config-wrapper.so: sha256:54077d5843fe74f269d4385ebc9e18f7c368b5deb7588a965f87242df2c33c3c
 dependencies:
   - name: connection
     version: 1.0.0

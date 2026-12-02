@@ -8,4 +8,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/increasing-alignment-wrapper.so: sha256:aea148763c4cffe8cfa243a6f42e8230db2673ff133301e733647b6fb706ba82
+  build/increasing-alignment-wrapper.so: sha256:299a0d4c7e6a69cceeee393d4364146655a6dfa42d808f9b8b5fce2ab2058e49

@@ -11,4 +11,4 @@ dependencies:
     local_path: "../../../testing/"
 
 ffi:
-  build/analytic-function-wrapper.so: sha256:e7439a3a857c1531bc19a679921f8ce07c1a8422ba755676137b89116d17f487
+  build/analytic-function-wrapper.so: sha256:0b1d1cda206f9f7111b8c832eb554f34d7254b28c6e93251ec2ac84ff4592980

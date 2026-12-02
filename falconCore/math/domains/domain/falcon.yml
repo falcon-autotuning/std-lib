@@ -8,4 +8,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/domain-wrapper.so: sha256:f25694855f587d15559ffad6bc20d226df2d850c477acd4c3f641ca179029b2e
+  build/domain-wrapper.so: sha256:ac625e1ab479c244d8290dcf7834d496cffc6bb331cb23b7b410c54f2f560b75

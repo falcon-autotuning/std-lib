@@ -14,4 +14,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/impedance-wrapper.so: sha256:e288449038ababb5f459c301e6c5ac7e6e3a5b6778246eb8cb70310912940c12
+  build/impedance-wrapper.so: sha256:10287b36f7ea42ae4a089d4cf2d7b6ca8a7a47345c05d6990e00ce0db89ed06b

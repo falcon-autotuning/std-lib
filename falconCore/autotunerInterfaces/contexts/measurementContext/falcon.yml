@@ -14,4 +14,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/measurement-context-wrapper.so: sha256:d214e81af3357959a348081e33b8d7da0451eef3b8d64ee1023411f342c1e997
+  build/measurement-context-wrapper.so: sha256:2cda8327f30b9580bd5962795ffc61f2a5927683add1c4ae035d72bb24590b1f

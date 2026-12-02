@@ -20,4 +20,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/setting-response-wrapper.so: sha256:bd747852629f491d35e2156e1813404ac91823e7c17bf429e55d4aa68f788504
+  build/setting-response-wrapper.so: sha256:a87e23eefc839497fdadb4484cc61567ec8398fa260061713da04597abc68c7d

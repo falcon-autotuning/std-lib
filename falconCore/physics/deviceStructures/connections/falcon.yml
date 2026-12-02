@@ -14,4 +14,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/connections-wrapper.so: sha256:d0976efce2255afdee52526bfe192ab7b77f59dbcf4f7366dcfabda2a7170a3c
+  build/connections-wrapper.so: sha256:3d51520764e8e33e5ea97882d4651b665edc95cdc6c09f32c479a5a9de81bc40

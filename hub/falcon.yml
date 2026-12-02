@@ -4,7 +4,7 @@ maintainer: Falcon Team
 github: falcon-autotuning/std-lib
 license: MPL-2.0
 ffi:
-  build/hub-wrapper.so: sha256:0d1ba60277f615fe64c6919e1cdf82fd7c589f58350f8694dfadcfd67326bb19
+  build/hub-wrapper.so: sha256:44366a1f22dc9cf4ea0219b12b0a53d814913730a88012d9d33e4c6453faf8a3
 dependencies:
   - name: measurementRequest
     version: 1.0.0

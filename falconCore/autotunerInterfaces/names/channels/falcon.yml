@@ -14,4 +14,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/channels-wrapper.so: sha256:64f71b196026c2d360732a45352e913113e59e612d09bf634f57be826e44085c
+  build/channels-wrapper.so: sha256:ecf9e92168826e7bdf316b00fbaac748a78f22924c1ef1bad01606f1a6a674d3

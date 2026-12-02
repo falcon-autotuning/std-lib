@@ -14,4 +14,4 @@ dependencies:
     local_path: "../../../../collections/array/"
 
 ffi:
-  build/ports-wrapper.so: sha256:22242e763b97436d52aa99608f124d37459ac189615ce46d8f6131b6910b1757
+  build/ports-wrapper.so: sha256:8a4ead93fe9b4746829bf67ee934743995fdc04532b425dcb110daff817844d8

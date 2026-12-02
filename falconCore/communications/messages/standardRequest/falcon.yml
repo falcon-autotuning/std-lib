@@ -8,4 +8,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/standard-request-wrapper.so: sha256:dda9bfb022c2d03b252920c8d0906c6317f2142851f3582276ebff17c57533d2
+  build/standard-request-wrapper.so: sha256:48df98943308ae75e424c8af1998e0ebb3b3f020bc95638b0d4fabe3077a4baa

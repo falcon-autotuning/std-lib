@@ -20,5 +20,5 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/labelled-domain-wrapper.so: sha256:93fe6cda74e51ff7f2d7a36f3f83eef9dbcd4791e9fb1ac96532dca42b5bf89f
+  build/labelled-domain-wrapper.so: sha256:20e2130c840f3b3da2a4e95f69f2328cd6829c574d7ea269c17b5f1dc5693223
 

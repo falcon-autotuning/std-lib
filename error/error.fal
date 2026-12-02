@@ -1,0 +1,30 @@
+struct Err {
+    string message;
+    bool fatal;
+
+    routine New(string message) -> (Err err) {
+        err.message = message;
+        err.fatal = false;
+    }
+
+    routine NewFatal(string message) -> (Err err) {
+        err.message = message;
+        err.fatal = true;
+    }
+
+    routine Message() -> (string message) {
+        message = this.message;
+    }
+
+    routine IsFatal() -> (bool fatal) {
+        fatal = this.fatal;
+    }
+
+    routine ToError() -> (Error err) {
+        if (this.fatal) {
+            err = fatalErrorMsg(this.message);
+        } else {
+            err = errorMsg(this.message);
+        }
+    }
+}

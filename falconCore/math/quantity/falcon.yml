@@ -11,4 +11,4 @@ dependencies:
     local_path: "../../../testing/"
 
 ffi:
-  build/quantity-wrapper.so: sha256:ce989f2fa48e0b17ad4b5b28168d9ea6f29a6a1ff176a8bbf3a6a55fe1eeebb2
+  build/quantity-wrapper.so: sha256:c2bad8c7cde04191fd7192a91874a2d8aa75d6d0e1001b4e7f938611c9ea21ac

@@ -17,4 +17,4 @@ dependencies:
     local_path: "../../../testing/"
 
 ffi:
-  build/unit-space-wrapper.so: sha256:55b997df90403d53b84056e38e7d5b21e4dc3ffdb55a24ff7f78dd47ebddf1af
+  build/unit-space-wrapper.so: sha256:2f59f7c58750fd67f6dcc871d9f17c04988c37fa964e94a92cd8fdcd1d44ab3c

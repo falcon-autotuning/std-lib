@@ -14,4 +14,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/labelled-measured-array-1D-wrapper.so: sha256:09ab75c2d98ed6b3a3382958002eda3297023ee674600eaf30f8188db9c708d6
+  build/labelled-measured-array-1D-wrapper.so: sha256:4e2b10f83fa4914ba483545aa8e30b84ba56fa162b6c202d529c81107825f1db

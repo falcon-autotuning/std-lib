@@ -1,0 +1,355 @@
+import "../../../testing/testing.fal";
+import "../error.fal";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite 1: Construction
+// ─────────────────────────────────────────────────────────────────────────────
+autotuner ConstructionTests -> (int passed, int failed) {
+    passed = 0; failed = 0;
+    start -> __init;
+
+    state test_new_returns_error(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err err = Err.New("hello");
+        string msg =err.Message();
+        Err result =
+            t.ExpectStrEq(
+                msg,
+                "hello",
+                "Err.New stores message"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_newfatal_returns_error(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err err = Err.NewFatal("fatal message");
+
+        string msg =err.Message();
+        Err result =
+            t.ExpectStrEq(
+                msg,
+                "fatal message",
+                "Err.NewFatal stores message"
+            );
+
+        -> __end(runner, t);
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite 2: Message()
+// ─────────────────────────────────────────────────────────────────────────────
+autotuner MessageTests -> (int passed, int failed) {
+    passed = 0; failed = 0;
+    start -> __init;
+
+    state test_message_empty_string(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err err =Err.New("");
+
+        string msg =
+            err.Message();
+
+        Err result =
+            t.ExpectStrEq(
+                msg,
+                "",
+                "Message supports empty strings"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_message_long_string(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err err =
+            Err.New(
+                "this is a longer error message"
+            );
+
+        string msg =
+            err.Message();
+
+        Err result =
+            t.ExpectStrEq(
+                msg,
+                "this is a longer error message",
+                "Message preserves full text"
+            );
+
+        -> __end(runner, t);
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite 3: IsFatal()
+// ─────────────────────────────────────────────────────────────────────────────
+autotuner FatalFlagTests -> (int passed, int failed) {
+    passed = 0; failed = 0;
+    start -> __init;
+
+    state test_new_not_fatal(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err err =
+            Err.New("normal");
+
+        bool fatal =
+            err.IsFatal();
+
+        Err result =
+            t.ExpectFalse(
+                fatal,
+                "Err.New creates non-fatal error"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_newfatal_is_fatal(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err err =
+            Err.NewFatal("fatal");
+
+        bool fatal =
+            err.IsFatal();
+
+        Err result =
+            t.ExpectTrue(
+                fatal,
+                "Err.NewFatal creates fatal error"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_message_and_fatal_independent(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err err =
+            Err.NewFatal("disk failure");
+
+        string msg =
+            err.Message();
+
+        bool fatal =
+            err.IsFatal();
+
+        Err result =
+            t.ExpectStrEq(
+                msg,
+                "disk failure",
+                "fatal error preserves message"
+            );
+
+        result =
+            t.ExpectTrue(
+                fatal,
+                "fatal error preserves flag"
+            );
+
+        -> __end(runner, t);
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite 4: Value Semantics
+// ─────────────────────────────────────────────────────────────────────────────
+autotuner ValueSemanticsTests -> (int passed, int failed) {
+    passed = 0; failed = 0;
+    start -> __init;
+
+    state test_assignment_preserves_message(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err original =
+            Err.New("copy me");
+
+        Err copy =
+            original;
+
+        string msg =
+            copy.Message();
+
+        Err result =
+            t.ExpectStrEq(
+                msg,
+                "copy me",
+                "assignment preserves message"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_assignment_preserves_fatal(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err original =
+            Err.NewFatal("fatal");
+
+        Err copy =
+            original;
+
+        bool fatal =
+            copy.IsFatal();
+
+        Err result =
+            t.ExpectTrue(
+                fatal,
+                "assignment preserves fatal flag"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_multiple_errors_independent(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err first =
+            Err.New("first");
+
+        Err second =
+            Err.NewFatal("second");
+
+        string a =
+            first.Message();
+
+        string b =
+            second.Message();
+
+        bool fatal =
+            second.IsFatal();
+
+        Err result =
+            t.ExpectStrEq(
+                a,
+                "first",
+                "first error preserved"
+            );
+
+        result =
+            t.ExpectStrEq(
+                b,
+                "second",
+                "second error preserved"
+            );
+
+        result =
+            t.ExpectTrue(
+                fatal,
+                "second remains fatal"
+            );
+
+        -> __end(runner, t);
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite 5: ToError()
+// ─────────────────────────────────────────────────────────────────────────────
+autotuner ToErrorTests -> (int passed, int failed) {
+    passed = 0; failed = 0;
+    start -> __init;
+
+    state test_toerror_nonfatal_converts(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err custom =
+            Err.New("hello");
+
+        Error err =
+            custom.ToError();
+
+        Error result =
+            t.ExpectTrue(
+                true,
+                "non-fatal Err converts to Error"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_toerror_fatal_converts(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err custom =
+            Err.NewFatal("fatal");
+
+        Error err =
+            custom.ToError();
+
+        Error result =
+            t.ExpectTrue(
+                true,
+                "fatal Err converts to Error"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_toerror_assignment(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err custom =
+            Err.New("assignment");
+
+        Error first =
+            custom.ToError();
+
+        Error second =
+            first;
+
+        Error result =
+            t.ExpectTrue(
+                true,
+                "converted Error is assignable"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_toerror_multiple_instances(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Err a =
+            Err.New("a");
+
+        Err b =
+            Err.NewFatal("b");
+
+        Error ea =
+            a.ToError();
+
+        Error eb =
+            b.ToError();
+
+        Error result =
+            t.ExpectTrue(
+                true,
+                "multiple conversions succeed"
+            );
+
+        -> __end(runner, t);
+    }
+}

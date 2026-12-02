@@ -29,4 +29,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/labelled-control-array-wrapper.so: sha256:a3348636b375ebc56c01cf2ec519939e834142411478da413516526456c9e2be
+  build/labelled-control-array-wrapper.so: sha256:19131334c87238d64f5bcf392069c12d3ff730d0d7f9e1380e8a1e01c817bd37

@@ -20,5 +20,5 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/acquisition-context-wrapper.so: sha256:f6646354bd00cf47c0b6062ec11f8326a1ad49b53c2d06a78edd18d2194213df
+  build/acquisition-context-wrapper.so: sha256:6cc25bdd5147c5d556ca7dfad8cc1c7982e79ee4b9604eb701d0048e8f3fcb59
 

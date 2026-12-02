@@ -11,4 +11,4 @@ dependencies:
     local_path: "../../../../testing/"
 
 ffi:
-  build/control-array-1D-wrapper.so: sha256:3c04c3e6724947ff9fd216bfcac9808d6090fe9f8fc2f90fe5e77cbc301c39e9
+  build/control-array-1D-wrapper.so: sha256:4a6e731d3c539e04db151d737086530be7c94e46e640996fd9c3a9e5ebc948cf
