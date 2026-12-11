@@ -1,0 +1,83 @@
+import "../collections/array/array.fal";
+import "../error/error.fal";
+
+ffimport "json-wrapper.cpp" (
+    "-I/opt/falcon/include/"
+) (
+    "-L/opt/falcon/lib/"
+)
+
+struct JSON {
+
+    // Construction
+
+    routine NewNull() -> (JSON value)
+
+    routine NewObject() -> (JSON value)
+
+    routine NewArray() -> (JSON value)
+
+    routine NewString(string value) -> (JSON json)
+
+    routine NewInt(int value) -> (JSON json)
+
+    routine NewFloat(float value) -> (JSON json)
+
+    routine NewBool(bool value) -> (JSON json)
+
+    routine Parse(string text) -> (JSON json, Err err)
+
+    // Serialization
+
+    routine Dump() -> (string text)
+
+    routine PrettyDump(int indent = 4) -> (string text, Err err)
+
+    // Type inspection
+
+    routine IsNull() -> (bool correct)
+
+    routine IsObject() -> (bool correct)
+
+    routine IsArray() -> (bool correct)
+
+    routine IsString() -> (bool correct)
+
+    routine IsNumber() -> (bool correct)
+
+    routine IsBool() -> (bool correct)
+
+    // Object access
+
+    routine Contains(string key) -> (bool contains)
+
+    routine Set(string key, JSON value) -> ()
+
+    routine Get(string key) -> (JSON value, Err err)
+
+    routine Erase(string key) -> ()
+
+    routine Keys() -> (Array<string> keys)
+
+    // Array access
+
+    routine PushBack(JSON value) -> ()
+
+    routine GetIndex(int index) -> (JSON value, Err err)
+
+    routine SetIndex(int index, JSON value) -> ()
+
+    routine EraseIndex(int index) -> ()
+
+    routine Size() -> (int size)
+
+    // Conversion
+
+    routine AsString() -> (string value, Err err)
+
+    routine AsInt() -> (int value, Err err)
+
+    routine AsFloat() -> (float value, Err err)
+
+    routine AsBool() -> (bool value, Err err)
+}

@@ -25,6 +25,15 @@ struct Gate {
     routine Port() -> (instrumentPort::InstrumentPort port) {
         port = this.port_;
     }
+
+    routine ToJSON() -> (string json) {
+        json = port_.ToJSON();
+    }
+    routine NewFromJSON(string json) -> (Gate g) {
+        InstrumentPort port =
+            InstrumentPort.FromJSON(json);
+        g = Gate.New(port);
+    }
 }
 
 // Direction represents a direction in gate space.

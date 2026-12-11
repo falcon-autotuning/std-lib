@@ -1,0 +1,618 @@
+import "../../../testing/testing.fal";
+import "../json.fal";
+
+autotuner JSONConstructionTests -> (int passed, int failed) {
+
+    passed = 0;
+    failed = 0;
+
+    start -> __init;
+
+    state test_new_null(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j = JSON.NewNull();
+
+        Error err =
+            t.ExpectTrue(
+                j.IsNull(),
+                "NewNull creates null value"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_new_object(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j = JSON.NewObject();
+
+        Error err =
+            t.ExpectTrue(
+                j.IsObject(),
+                "NewObject creates object"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_new_array(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j = JSON.NewArray();
+
+        Error err =
+            t.ExpectTrue(
+                j.IsArray(),
+                "NewArray creates array"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_new_string(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j = JSON.NewString("hello");
+
+        Error err =
+            t.ExpectTrue(
+                j.IsString(),
+                "NewString creates string"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_new_int(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j = JSON.NewInt(42);
+
+        Error err =
+            t.ExpectTrue(
+                j.IsNumber(),
+                "NewInt creates number"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_new_float(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j = JSON.NewFloat(3.14);
+
+        Error err =
+            t.ExpectTrue(
+                j.IsNumber(),
+                "NewFloat creates number"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_new_bool(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j = JSON.NewBool(true);
+
+        Error err =
+            t.ExpectTrue(
+                j.IsBool(),
+                "NewBool creates bool"
+            );
+
+        -> __end(runner, t);
+    }
+
+}
+
+autotuner JSONObjectTests -> (int passed, int failed) {
+
+    passed = 0;
+    failed = 0;
+
+    start -> __init;
+
+    state test_set_get_string(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON obj = JSON.NewObject();
+
+        obj.Set(
+            "name",
+            JSON.NewString("sensor1")
+        );
+
+        JSON value;
+        Err jsonErr;
+
+        value, jsonErr =
+            obj.Get("name");
+
+        string result;
+        result, jsonErr =
+            value.AsString();
+
+        Error err =
+            t.ExpectStrEq(
+                result,
+                "sensor1",
+                "object string round trip"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_contains(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON obj = JSON.NewObject();
+
+        obj.Set(
+            "a",
+            JSON.NewInt(5)
+        );
+
+        Error err =
+            t.ExpectTrue(
+                obj.Contains("a"),
+                "contains inserted key"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_missing_key(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON obj = JSON.NewObject();
+
+        JSON value;
+        Err jsonErr;
+
+        value, jsonErr =
+            obj.Get("missing");
+
+        Error err =
+            t.ExpectTrue(
+                jsonErr != nil,
+                "missing key returns error"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_keys(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON obj = JSON.NewObject();
+
+        obj.Set(
+            "a",
+            JSON.NewInt(1)
+        );
+
+        obj.Set(
+            "b",
+            JSON.NewInt(2)
+        );
+
+        Array<string> keys =
+            obj.Keys();
+
+        Error err =
+            t.ExpectIntEq(
+                keys.Size(),
+                2,
+                "keys returns all keys"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_erase(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON obj = JSON.NewObject();
+
+        obj.Set(
+            "test",
+            JSON.NewInt(5)
+        );
+
+        obj.Erase("test");
+
+        Error err =
+            t.ExpectFalse(
+                obj.Contains("test"),
+                "erase removes key"
+            );
+
+        -> __end(runner, t);
+    }
+
+}
+
+autotuner JSONArrayTests -> (int passed, int failed) {
+
+    passed = 0;
+    failed = 0;
+
+    start -> __init;
+
+    state test_push_back(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON arr =
+            JSON.NewArray();
+
+        arr.PushBack(
+            JSON.NewInt(1)
+        );
+
+        arr.PushBack(
+            JSON.NewInt(2)
+        );
+
+        Error err =
+            t.ExpectIntEq(
+                arr.Size(),
+                2,
+                "pushback grows array"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_get_index(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON arr =
+            JSON.NewArray();
+
+        arr.PushBack(
+            JSON.NewInt(123)
+        );
+
+        JSON value;
+        Err jsonErr;
+
+        value, jsonErr =
+            arr.GetIndex(0);
+
+        int result;
+        result, jsonErr =
+            value.AsInt();
+
+        Error err =
+            t.ExpectIntEq(
+                result,
+                123,
+                "get index"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_get_index_bounds(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON arr =
+            JSON.NewArray();
+
+        JSON value;
+        Err jsonErr;
+
+        value, jsonErr =
+            arr.GetIndex(5);
+
+        Error err =
+            t.ExpectTrue(
+                jsonErr != nil,
+                "out of bounds index returns error"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_set_index(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON arr =
+            JSON.NewArray();
+
+        arr.PushBack(
+            JSON.NewInt(1)
+        );
+
+        arr.SetIndex(
+            0,
+            JSON.NewInt(10)
+        );
+
+        JSON value;
+        Err jsonErr;
+
+        value, jsonErr =
+            arr.GetIndex(0);
+
+        int result;
+        result, jsonErr =
+            value.AsInt();
+
+        Error err =
+            t.ExpectIntEq(
+                result,
+                10,
+                "set index overwrites value"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_erase_index(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON arr =
+            JSON.NewArray();
+
+        arr.PushBack(
+            JSON.NewInt(1)
+        );
+
+        arr.PushBack(
+            JSON.NewInt(2)
+        );
+
+        arr.EraseIndex(0);
+
+        Error err =
+            t.ExpectIntEq(
+                arr.Size(),
+                1,
+                "erase index reduces size"
+            );
+
+        -> __end(runner, t);
+    }
+
+}
+
+autotuner JSONConversionTests -> (int passed, int failed) {
+
+    passed = 0;
+    failed = 0;
+
+    start -> __init;
+
+    state test_as_string(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j =
+            JSON.NewString("hello");
+
+        string value;
+        Err jsonErr;
+
+        value, jsonErr =
+            j.AsString();
+
+        Error err =
+            t.ExpectStrEq(
+                value,
+                "hello",
+                "string conversion"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_as_int(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j =
+            JSON.NewInt(42);
+
+        int value;
+        Err jsonErr;
+
+        value, jsonErr =
+            j.AsInt();
+
+        Error err =
+            t.ExpectIntEq(
+                value,
+                42,
+                "int conversion"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_as_float(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j =
+            JSON.NewFloat(3.14);
+
+        float value;
+        Err jsonErr;
+
+        value, jsonErr =
+            j.AsFloat();
+
+        Error err =
+            t.ExpectFloatEq(
+                value,
+                3.14,
+                1.0e-6,
+                "float conversion"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_as_bool(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j =
+            JSON.NewBool(true);
+
+        bool value;
+        Err jsonErr;
+
+        value, jsonErr =
+            j.AsBool();
+
+        Error err =
+            t.ExpectTrue(
+                value,
+                "bool conversion"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_invalid_int_conversion(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON j =
+            JSON.NewString("hello");
+
+        int value;
+        Err jsonErr;
+
+        value, jsonErr =
+            j.AsInt();
+
+        Error err =
+            t.ExpectTrue(
+                jsonErr != nil,
+                "invalid int conversion returns error"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_parse_valid_json(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON obj;
+        Err jsonErr;
+
+        obj, jsonErr =
+            JSON.Parse(
+                "{\"a\":1}"
+            );
+
+        Error err =
+            t.ExpectTrue(
+                jsonErr == nil,
+                "valid json parses"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_parse_invalid_json(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON obj;
+        Err jsonErr;
+
+        obj, jsonErr =
+            JSON.Parse(
+                "{invalid"
+            );
+
+        Error err =
+            t.ExpectTrue(
+                jsonErr != nil,
+                "invalid json returns error"
+            );
+
+        -> __end(runner, t);
+    }
+
+    state test_dump_round_trip(
+        TestRunner runner,
+        TestContext t
+    ) {
+
+        JSON obj =
+            JSON.NewObject();
+
+        obj.Set(
+            "value",
+            JSON.NewInt(5)
+        );
+
+        string text =
+            obj.Dump();
+
+        JSON parsed;
+        Err jsonErr;
+
+        parsed, jsonErr =
+            JSON.Parse(text);
+
+        Error err =
+            t.ExpectTrue(
+                jsonErr == nil,
+                "dump round trip parses"
+            );
+
+        -> __end(runner, t);
+    }
+
+}

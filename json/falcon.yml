@@ -1,0 +1,14 @@
+name: json
+version: 1.0.0
+maintainer: falcon-devs
+github: falcon-autotuning/std-lib
+license: ""
+ffi:
+  build/json-wrapper.so: sha256:d9dbcec1e45eaed825363bdd1c7a58df7730569f5e76730374dc53b29ad70543
+dependencies:
+  - name: array
+    version: 1.0.0
+    local_path: "../collections/array/"
+  - name: testing
+    version: 1.0.0
+    local_path: "../testing/"
