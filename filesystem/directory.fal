@@ -1,0 +1,34 @@
+import "path.fal";
+import "../error/error.fal";
+
+ffimport "filesystem-wrapper.cpp" (
+    "-I/opt/falcon/include/"
+) (
+    "-L/opt/falcon/lib/"
+)
+struct Directory {
+    routine Create(Path path) -> (Err err)
+
+    routine CreateAll(Path path) -> (Err err)
+
+    routine Remove(Path path) -> (Err err)
+
+    routine RemoveAll(Path path) -> (Err err)
+
+    routine List(Path path) -> (
+        Array<Path> entries,
+        Err err
+    )
+
+    routine WorkingDirectory() -> (
+        Path path,
+        Err err
+    )
+
+    routine ScriptDirectory() -> (
+        Path path,
+        Err err
+    )
+
+    routine SetWorkingDirectory(Path path) -> (Err err)
+}

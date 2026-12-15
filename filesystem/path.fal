@@ -1,0 +1,38 @@
+import "../error/error.fal";
+
+ffimport "filesystem-wrapper.cpp" (
+    "-I/opt/falcon/include/"
+) (
+    "-L/opt/falcon/lib/"
+)
+struct Path {
+    string _value;
+
+    routine New(string value) -> (Path path)
+
+    routine String() -> (string value)
+
+    routine IsAbsolute() -> (bool absolute)
+
+    routine IsRelative() -> (bool relative)
+
+    routine Filename() -> (string filename)
+
+    routine Extension() -> (string extension)
+
+    routine Stem() -> (string stem)
+
+    routine Parent() -> (Path parent)
+
+    routine Join(Path other) -> (Path joined)
+
+    routine Normalize() -> (Path normalized)
+
+    routine Absolute() -> (Path absolute, Err err)
+
+    routine Exists() -> (bool exists, Err err)
+
+    routine IsFile() -> (bool isFile, Err err)
+
+    routine IsDirectory() -> (bool isDirectory, Err err)
+}

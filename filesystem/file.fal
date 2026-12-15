@@ -1,0 +1,46 @@
+import "path.fal";
+import "../error/error.fal";
+
+ffimport "filesystem-wrapper.cpp" (
+    "-I/opt/falcon/include/"
+) (
+    "-L/opt/falcon/lib/"
+)
+struct File {
+    routine ReadText(Path path) -> (
+        string content,
+        Err err
+    )
+
+    routine WriteText(
+        Path path,
+        string content
+    ) -> (Err err)
+
+    routine AppendText(
+        Path path,
+        string content
+    ) -> (Err err)
+
+    routine ReadBytes(Path path) -> (
+        Array<int> bytes,
+        Err err
+    )
+
+    routine WriteBytes(
+        Path path,
+        Array<int> bytes
+    ) -> (Err err)
+
+    routine Remove(Path path) -> (Err err)
+
+    routine Copy(
+        Path source,
+        Path destination
+    ) -> (Err err)
+
+    routine Move(
+        Path source,
+        Path destination
+    ) -> (Err err)
+}
