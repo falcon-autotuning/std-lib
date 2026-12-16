@@ -138,11 +138,15 @@ autotuner TransformTests -> (int passed, int failed) {
     }
 
     state test_strip_ansi (TestRunner runner, TestContext t) {
-        string raw    = "\033[32m[  PASSED  ]\033[0m MyTest";
-        string plain  = StripAnsi(raw);
-        bool   has_no = Contains(plain, "\033");
-        Error err     = t.ExpectFalse(has_no, "StripAnsi removes escape codes");
-        err           = t.ExpectTrue(Contains(plain, "PASSED"), "StripAnsi keeps text");
+        string raw = "\033[32m[ PASSED ]\033[0m MyTest";
+        string plain = StripAnsi(raw);
+
+        Error err = t.ExpectStrEq(
+            plain,
+            "[ PASSED ] MyTest",
+            "StripAnsi removes ANSI sequences and preserves text"
+        );
+
         -> __end(runner, t);
     }
 }

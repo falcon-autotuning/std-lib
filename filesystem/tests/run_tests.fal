@@ -1,0 +1,715 @@
+import "../../../testing/testing.fal";
+import "../directory.fal";
+import "../path.fal";
+import "../file.fal";
+import "../../strings/strings.fal";
+import "../../collections/array/array.fal";
+autotuner DirectoryCreationTests -> (int passed, int failed) {
+ passed = 0;
+ failed = 0;
+ start -> __init;
+ state test_create(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___create");
+  Err e = Directory.Create(p);
+  bool exists; Err checkErr;
+  exists, checkErr = p.IsDirectory();
+  Err cleanup = Directory.RemoveAll(p);
+  Error err = t.ExpectTrue(e == nil && checkErr == nil && exists && cleanup == nil, "test_create");
+  -> __end(runner, t);
+ }
+ state test_create_existing(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___existing");
+  Err first = Directory.Create(p);
+  Err second = Directory.Create(p);
+  Err cleanup = Directory.RemoveAll(p);
+  Error err = t.ExpectTrue(first == nil && second == nil && cleanup == nil, "test_create_existing");
+  -> __end(runner, t);
+ }
+ state test_create_all(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___nested/a/b");
+  Err e = Directory.CreateAll(p);
+  bool exists; Err checkErr;
+  exists, checkErr = p.IsDirectory();
+  Err cleanup = Directory.RemoveAll(Path.New("__falcon_fs_test_928371___nested"));
+  Error err = t.ExpectTrue(e == nil && checkErr == nil && exists && cleanup == nil, "test_create_all");
+  -> __end(runner, t);
+ }
+ state test_create_missing_parent(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___no_parent/child");
+  Err e = Directory.Create(p);
+  Error err = t.ExpectTrue(e != nil, "test_create_missing_parent");
+  -> __end(runner, t);
+ }
+}
+autotuner DirectoryRemovalTests -> (int passed, int failed) {
+ passed = 0;
+ failed = 0;
+ start -> __init;
+ state test_remove_empty(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___remove");
+  Err created = Directory.Create(p);
+  Err removed = Directory.Remove(p);
+  bool exists; Err checkErr;
+  exists, checkErr = p.Exists();
+  Error err = t.ExpectTrue(created == nil && removed == nil && checkErr == nil && !exists, "test_remove_empty");
+  -> __end(runner, t);
+ }
+ state test_remove_nonempty(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___nonempty");
+  Err created = Directory.CreateAll(p.Join(Path.New("child")));
+  Err removed = Directory.Remove(p);
+  Err cleanup = Directory.RemoveAll(p);
+  Error err = t.ExpectTrue(created == nil && removed != nil && cleanup == nil, "test_remove_nonempty");
+  -> __end(runner, t);
+ }
+ state test_remove_all_nested(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___recursive");
+  Err created = Directory.CreateAll(p.Join(Path.New("a/b")));
+  Err removed = Directory.RemoveAll(p);
+  bool exists; Err checkErr;
+  exists, checkErr = p.Exists();
+  Error err = t.ExpectTrue(created == nil && removed == nil && checkErr == nil && !exists, "test_remove_all_nested");
+  -> __end(runner, t);
+ }
+ state test_remove_all_empty_path(TestRunner runner, TestContext t) {
+  Err e = Directory.RemoveAll(Path.New(""));
+  Error err = t.ExpectTrue(e != nil, "test_remove_all_empty_path");
+  -> __end(runner, t);
+ }
+ state test_remove_all_root(TestRunner runner, TestContext t) {
+  Err e = Directory.RemoveAll(Path.New("/"));
+  Error err = t.ExpectTrue(e != nil, "test_remove_all_root");
+  -> __end(runner, t);
+ }
+}
+autotuner DirectoryListingTests -> (int passed, int failed) {
+ passed = 0;
+ failed = 0;
+ start -> __init;
+ state test_list_empty(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___list_empty");
+  Err created = Directory.Create(p);
+  Array<Path> entries; Err listErr;
+  entries, listErr = Directory.List(p);
+  Err cleanup = Directory.RemoveAll(p);
+  Error err = t.ExpectTrue(created == nil && listErr == nil && entries.Size() == 0 && cleanup == nil, "test_list_empty");
+  -> __end(runner, t);
+ }
+ state test_list_children(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___list_children");
+  Err a = Directory.CreateAll(p.Join(Path.New("a")));
+  Err b = Directory.CreateAll(p.Join(Path.New("b")));
+  Array<Path> entries; Err listErr;
+  entries, listErr = Directory.List(p);
+  Err cleanup = Directory.RemoveAll(p);
+  Error err = t.ExpectTrue(a == nil && b == nil && listErr == nil && entries.Size() == 2 && cleanup == nil, "test_list_children");
+  -> __end(runner, t);
+ }
+ state test_list_missing(TestRunner runner, TestContext t) {
+  Array<Path> entries; Err listErr;
+  entries, listErr = Directory.List(Path.New("__falcon_fs_test_928371___missing_list"));
+  Error err = t.ExpectTrue(listErr != nil, "test_list_missing");
+  -> __end(runner, t);
+ }
+}
+autotuner DirectoryRuntimeTests -> (int passed, int failed) {
+ passed = 0;
+ failed = 0;
+ start -> __init;
+ state test_working_directory(TestRunner runner, TestContext t) {
+  Path cwd; Err e;
+  cwd, e = Directory.WorkingDirectory();
+  bool isDir; Err checkErr;
+  isDir, checkErr = cwd.IsDirectory();
+  Error err = t.ExpectTrue(e == nil && checkErr == nil && isDir, "test_working_directory");
+  -> __end(runner, t);
+ }
+ state test_script_directory(TestRunner runner, TestContext t) {
+  Path script; Err e;
+  script, e = Directory.ScriptDirectory();
+  bool isDir; Err checkErr;
+  isDir, checkErr = script.IsDirectory();
+  Error err = t.ExpectTrue(e == nil && checkErr == nil && isDir, "test_script_directory");
+  -> __end(runner, t);
+ }
+ state test_set_working_directory(TestRunner runner, TestContext t) {
+  Path original; Err getErr;
+  original, getErr = Directory.WorkingDirectory();
+  Err setErr = Directory.SetWorkingDirectory(original);
+  Path updated; Err updatedErr;
+  updated, updatedErr = Directory.WorkingDirectory();
+  Error err = t.ExpectTrue(getErr == nil && setErr == nil && updatedErr == nil && original.String() == updated.String(), "test_set_working_directory");
+  -> __end(runner, t);
+ }
+ state test_set_working_directory_invalid(TestRunner runner, TestContext t) {
+  Err e = Directory.SetWorkingDirectory(Path.New("__falcon_fs_test_928371___missing_cwd"));
+  Error err = t.ExpectTrue(e != nil, "test_set_working_directory_invalid");
+  -> __end(runner, t);
+ }
+}
+
+autotuner FileTextTests -> (int passed, int failed) {
+ passed = 0;
+ failed = 0;
+ start -> __init;
+state test_write_read_text(
+    TestRunner runner,
+    TestContext t
+) {
+    Path p = Path.New("__falcon_fs_test_text.txt");
+
+    Err writeErr = File.WriteText(p, "hello world");
+
+    Error err = t.ExpectTrue(
+        writeErr == nil,
+        "WriteText returns nil"
+    );
+
+    bool exists;
+    Err existsErr;
+
+    exists, existsErr = p.Exists();
+
+    err = t.ExpectTrue(
+        existsErr == nil && exists,
+        "WriteText creates file"
+    );
+
+    string content;
+    Err readErr;
+
+    content, readErr = File.ReadText(p);
+
+    err = t.ExpectTrue(
+        readErr == nil,
+        "ReadText returns nil"
+    );
+
+    err = t.ExpectStrEq(
+        content,
+        "hello world",
+        "ReadText returns written content"
+    );
+
+    Err cleanup = File.Remove(p);
+
+    if (cleanup != nil) {
+        Error err = t.ExpectTrue(
+            false,
+            Concat(
+                "File.Remove failed: ",
+                cleanup.Message()
+            )
+        );
+    } else {
+        Error err = t.ExpectTrue(
+            true,
+            "File.Remove succeeds"
+        );
+    }
+
+    -> __end(runner, t);
+}
+state test_append_text(
+    TestRunner runner,
+    TestContext t
+) {
+    Path p = Path.New(
+        "__falcon_fs_test_928371___append.txt"
+    );
+
+    Err writeErr = File.WriteText(p, "hello");
+
+    Error err = t.ExpectTrue(
+        writeErr == nil,
+        "WriteText succeeds"
+    );
+
+    Err appendErr = File.AppendText(p, " world");
+
+    if (appendErr != nil) {
+        err = t.ExpectTrue(
+            false,
+            Concat(
+                "AppendText failed: ",
+                appendErr.Message()
+            )
+        );
+    } else {
+        err = t.ExpectTrue(
+            true,
+            "AppendText succeeds"
+        );
+    }
+
+    string content;
+    Err readErr;
+
+    content, readErr = File.ReadText(p);
+
+    err = t.ExpectTrue(
+        readErr == nil,
+        "ReadText succeeds"
+    );
+
+    err = t.ExpectStrEq(
+        content,
+        "hello world",
+        "AppendText preserves existing content"
+    );
+
+    Err cleanup = File.Remove(p);
+
+    err = t.ExpectTrue(
+        cleanup == nil,
+        "File.Remove succeeds"
+    );
+
+    -> __end(runner, t);
+}
+ state test_overwrite_text(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___overwrite.txt");
+  Err first = File.WriteText(p, "long text");
+  Err second = File.WriteText(p, "x");
+  string content; Err readErr;
+  content, readErr = File.ReadText(p);
+  Err cleanup = File.Remove(p);
+  Error err = t.ExpectTrue(first == nil && second == nil && readErr == nil && content == "x" && cleanup == nil, "test_overwrite_text");
+  -> __end(runner, t);
+ }
+ state test_empty_text(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___empty.txt");
+  Err writeErr = File.WriteText(p, "");
+  string content; Err readErr;
+  content, readErr = File.ReadText(p);
+  Err cleanup = File.Remove(p);
+  Error err = t.ExpectTrue(writeErr == nil && readErr == nil && content == "" && cleanup == nil, "test_empty_text");
+  -> __end(runner, t);
+ }
+ state test_read_missing(TestRunner runner, TestContext t) {
+  string content; Err readErr;
+  content, readErr = File.ReadText(Path.New("__falcon_fs_test_928371___missing.txt"));
+  Error err = t.ExpectTrue(readErr != nil, "test_read_missing");
+  -> __end(runner, t);
+ }
+ state test_write_missing_parent(TestRunner runner, TestContext t) {
+  Err e = File.WriteText(Path.New("__falcon_fs_test_928371___missing_parent/file.txt"), "x");
+  Error err = t.ExpectTrue(e != nil, "test_write_missing_parent");
+  -> __end(runner, t);
+ }
+}
+autotuner FileBinaryTests -> (int passed, int failed) {
+ passed = 0;
+ failed = 0;
+ start -> __init;
+state test_bytes_round_trip(
+    TestRunner runner,
+    TestContext t
+) {
+    Path p = Path.New(
+        "__falcon_fs_test_928371___bytes_round_trip.bin"
+    );
+
+    Array<int> bytes = Array.New();
+
+    bytes.PushBack(0);
+    bytes.PushBack(127);
+    bytes.PushBack(255);
+
+    Error err = t.ExpectIntEq(
+        bytes.Size(),
+        3,
+        "Array contains three elements"
+    );
+
+    err = t.ExpectIntEq(
+        bytes.GetIndex(0),
+        0,
+        "Element 0 before WriteBytes"
+    );
+
+    err = t.ExpectIntEq(
+        bytes.GetIndex(1),
+        127,
+        "Element 1 before WriteBytes"
+    );
+
+    err = t.ExpectIntEq(
+        bytes.GetIndex(2),
+        255,
+        "Element 2 before WriteBytes"
+    );
+
+    Err writeErr = File.WriteBytes(p, bytes);
+
+    if (writeErr != nil) {
+        err = t.ExpectTrue(
+            false,
+            Concat(
+                "WriteBytes failed: ",
+                writeErr.Message()
+            )
+        );
+    } else {
+        err = t.ExpectTrue(
+            true,
+            "WriteBytes succeeds"
+        );
+    }
+
+    -> __end(runner, t);
+}
+state test_array_integer_storage(
+    TestRunner runner,
+    TestContext t
+) {
+    Array<int> bytes =Array.New();
+
+    bytes.PushBack(0);
+    bytes.PushBack(127);
+    bytes.PushBack(255);
+
+    Error err = t.ExpectIntEq(
+        bytes.Size(),
+        3,
+        "Array<int> contains three elements"
+    );
+
+    err = t.ExpectIntEq(
+        bytes.GetIndex(0),
+        0,
+        "First integer is zero"
+    );
+
+    err = t.ExpectIntEq(
+        bytes.GetIndex(1),
+        127,
+        "Second integer is 127"
+    );
+
+    err = t.ExpectIntEq(
+        bytes.GetIndex(2),
+        255,
+        "Third integer is 255"
+    );
+
+    -> __end(runner, t);
+}
+state test_bytes_write(
+    TestRunner runner,
+    TestContext t
+) {
+    Path p = Path.New(
+        "__falcon_fs_test_928371___bytes.bin"
+    );
+
+    Array<int> bytes =Array.New();
+
+    bytes.PushBack(0);
+    bytes.PushBack(127);
+    bytes.PushBack(255);
+
+    Err writeErr = File.WriteBytes(p, bytes);
+
+    if (writeErr != nil) {
+        Error err = t.ExpectTrue(
+            false,
+            Concat(
+                "WriteBytes failed: ",
+                writeErr.Message()
+            )
+        );
+    } else {
+        Error err = t.ExpectTrue(
+            true,
+            "WriteBytes succeeds"
+        );
+    }
+
+    -> __end(runner, t);
+}
+state test_empty_bytes(
+    TestRunner runner,
+    TestContext t
+) {
+    Path p = Path.New(
+        "__falcon_fs_test_928371___empty.bin"
+    );
+
+    Array<int> bytes =Array.New();
+
+    Err writeErr = File.WriteBytes(p, bytes);
+
+    if (writeErr != nil) {
+        Error err = t.ExpectTrue(
+            false,
+            Concat(
+                "Empty WriteBytes failed: ",
+                writeErr.Message()
+            )
+        );
+    } else {
+        Error err = t.ExpectTrue(
+            true,
+            "Empty WriteBytes succeeds"
+        );
+
+        Array<int> result;
+        Err readErr;
+
+        result, readErr = File.ReadBytes(p);
+
+        if (readErr != nil) {
+            err = t.ExpectTrue(
+                false,
+                Concat(
+                    "Empty ReadBytes failed: ",
+                    readErr.Message()
+                )
+            );
+        } else {
+            err = t.ExpectIntEq(
+                result.Size(),
+                0,
+                "Empty binary file produces empty array"
+            );
+        }
+
+        Err cleanup = File.Remove(p);
+
+        err = t.ExpectTrue(
+            cleanup == nil,
+            "Empty binary file cleanup"
+        );
+    }
+
+    -> __end(runner, t);
+}
+ state test_invalid_negative_byte(TestRunner runner, TestContext t) {
+  Array<int> bytes =Array.New();
+  bytes.PushBack(-1);
+  Err e = File.WriteBytes(Path.New("__falcon_fs_test_928371___invalid_negative.bin"), bytes);
+  Error err = t.ExpectTrue(e != nil, "test_invalid_negative_byte");
+  -> __end(runner, t);
+ }
+ state test_invalid_large_byte(TestRunner runner, TestContext t) {
+  Array<int> bytes =Array.New();
+  bytes.PushBack(256);
+  Err e = File.WriteBytes(Path.New("__falcon_fs_test_928371___invalid_large.bin"), bytes);
+  Error err = t.ExpectTrue(e != nil, "test_invalid_large_byte");
+  -> __end(runner, t);
+ }
+ state test_read_missing_bytes(TestRunner runner, TestContext t) {
+  Array<int> bytes =Array.New();
+  Err e;
+  bytes, e = File.ReadBytes(Path.New("__falcon_fs_test_928371___missing.bin"));
+  Error err = t.ExpectTrue(e != nil, "test_read_missing_bytes");
+  -> __end(runner, t);
+ }
+}
+autotuner FileOperationsTests -> (int passed, int failed) {
+ passed = 0;
+ failed = 0;
+ start -> __init;
+ state test_copy(TestRunner runner, TestContext t) {
+  Path src = Path.New("__falcon_fs_test_928371___copy_src.txt");
+  Path dst = Path.New("__falcon_fs_test_928371___copy_dst.txt");
+  Err written = File.WriteText(src, "copy");
+  Err copied = File.Copy(src, dst);
+  string content; Err readErr;
+  content, readErr = File.ReadText(dst);
+  Err cleanupA = File.Remove(src);
+  Err cleanupB = File.Remove(dst);
+  Error err = t.ExpectTrue(written == nil && copied == nil && readErr == nil && content == "copy" && cleanupA == nil && cleanupB == nil, "test_copy");
+  -> __end(runner, t);
+ }
+ state test_copy_overwrite(TestRunner runner, TestContext t) {
+  Path src = Path.New("__falcon_fs_test_928371___overwrite_src.txt");
+  Path dst = Path.New("__falcon_fs_test_928371___overwrite_dst.txt");
+  Err a = File.WriteText(src, "new");
+  Err b = File.WriteText(dst, "old");
+  Err copied = File.Copy(src, dst);
+  string content; Err readErr;
+  content, readErr = File.ReadText(dst);
+  Err cleanupA = File.Remove(src);
+  Err cleanupB = File.Remove(dst);
+  Error err = t.ExpectTrue(a == nil && b == nil && copied == nil && readErr == nil && content == "new" && cleanupA == nil && cleanupB == nil, "test_copy_overwrite");
+  -> __end(runner, t);
+ }
+ state test_move(TestRunner runner, TestContext t) {
+  Path src = Path.New("__falcon_fs_test_928371___move_src.txt");
+  Path dst = Path.New("__falcon_fs_test_928371___move_dst.txt");
+  Err written = File.WriteText(src, "move");
+  Err moved = File.Move(src, dst);
+  bool sourceExists; Err existsErr;
+  sourceExists, existsErr = src.Exists();
+  string content; Err readErr;
+  content, readErr = File.ReadText(dst);
+  Err cleanup = File.Remove(dst);
+  Error err = t.ExpectTrue(written == nil && moved == nil && existsErr == nil && !sourceExists && readErr == nil && content == "move" && cleanup == nil, "test_move");
+  -> __end(runner, t);
+ }
+ state test_remove(TestRunner runner, TestContext t) {
+  Path p = Path.New("__falcon_fs_test_928371___remove.txt");
+  Err written = File.WriteText(p, "x");
+  Err removed = File.Remove(p);
+  bool exists; Err existsErr;
+  exists, existsErr = p.Exists();
+  Error err = t.ExpectTrue(written == nil && removed == nil && existsErr == nil && !exists, "test_remove");
+  -> __end(runner, t);
+ }
+ state test_remove_missing(TestRunner runner, TestContext t) {
+  Err e = File.Remove(Path.New("__falcon_fs_test_928371___missing_remove.txt"));
+  Error err = t.ExpectTrue(e != nil, "test_remove_missing");
+  -> __end(runner, t);
+ }
+ state test_copy_missing(TestRunner runner, TestContext t) {
+  Err e = File.Copy(Path.New("__falcon_fs_test_928371___missing_copy.txt"), Path.New("__falcon_fs_test_928371___copy_target.txt"));
+  Error err = t.ExpectTrue(e != nil, "test_copy_missing");
+  -> __end(runner, t);
+ }
+ state test_move_missing(TestRunner runner, TestContext t) {
+  Err e = File.Move(Path.New("__falcon_fs_test_928371___missing_move.txt"), Path.New("__falcon_fs_test_928371___move_target.txt"));
+  Error err = t.ExpectTrue(e != nil, "test_move_missing");
+  -> __end(runner, t);
+ }
+}
+
+autotuner PathConstructionTests -> (int passed, int failed) {
+ passed = 0;
+ failed = 0;
+ start -> __init;
+ state test_new_string(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha/beta.txt");
+  Error err = t.ExpectStrEq(path.String(), "alpha/beta.txt", "test_new_string");
+  -> __end(runner, t);
+ }
+ state test_absolute(TestRunner runner, TestContext t) {
+  Path path = Path.New("/tmp/example");
+  Error err = t.ExpectTrue(path.IsAbsolute(), "test_absolute");
+  -> __end(runner, t);
+ }
+ state test_relative(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha/beta");
+  Error err = t.ExpectTrue(path.IsRelative(), "test_relative");
+  -> __end(runner, t);
+ }
+ state test_absolute_not_relative(TestRunner runner, TestContext t) {
+  Path path = Path.New("/tmp/example");
+  Error err = t.ExpectFalse(path.IsRelative(), "test_absolute_not_relative");
+  -> __end(runner, t);
+ }
+ state test_relative_not_absolute(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha/beta");
+  Error err = t.ExpectFalse(path.IsAbsolute(), "test_relative_not_absolute");
+  -> __end(runner, t);
+ }
+ state test_filename(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha/beta.txt");
+  Error err = t.ExpectStrEq(path.Filename(), "beta.txt", "test_filename");
+  -> __end(runner, t);
+ }
+ state test_extension(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha/beta.txt");
+  Error err = t.ExpectStrEq(path.Extension(), ".txt", "test_extension");
+  -> __end(runner, t);
+ }
+ state test_stem(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha/beta.txt");
+  Error err = t.ExpectStrEq(path.Stem(), "beta", "test_stem");
+  -> __end(runner, t);
+ }
+ state test_parent(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha/beta.txt");
+  Path parent = path.Parent();
+  Error err = t.ExpectStrEq(parent.String(), "alpha", "test_parent");
+  -> __end(runner, t);
+ }
+ state test_join(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha");
+  Path joined = path.Join(Path.New("beta.txt"));
+  Error err = t.ExpectStrEq(joined.String(), "alpha/beta.txt", "test_join");
+  -> __end(runner, t);
+ }
+ state test_normalize(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha/./beta/../gamma");
+  Path normalized = path.Normalize();
+  Error err = t.ExpectStrEq(normalized.String(), "alpha/gamma", "test_normalize");
+  -> __end(runner, t);
+ }
+ state test_empty_filename(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha/");
+  Error err = t.ExpectStrEq(path.Filename(), "", "test_empty_filename");
+  -> __end(runner, t);
+ }
+ state test_no_extension(TestRunner runner, TestContext t) {
+  Path path = Path.New("README");
+  Error err = t.ExpectStrEq(path.Extension(), "", "test_no_extension");
+  -> __end(runner, t);
+ }
+ state test_hidden_file_extension(TestRunner runner, TestContext t) {
+  Path path = Path.New(".gitignore");
+  Error err = t.ExpectStrEq(path.Extension(), "", "test_hidden_file_extension");
+  -> __end(runner, t);
+ }
+ state test_join_absolute(TestRunner runner, TestContext t) {
+  Path path = Path.New("alpha");
+  Path joined = path.Join(Path.New("/tmp/beta"));
+  Error err = t.ExpectStrEq(joined.String(), "/tmp/beta", "test_join_absolute");
+  -> __end(runner, t);
+ }
+}
+autotuner PathFilesystemTests -> (int passed, int failed) {
+ passed = 0;
+ failed = 0;
+ start -> __init;
+ state test_absolute_resolves(TestRunner runner, TestContext t) {
+  Path path = Path.New(".");
+  Path absolute; Err pathErr;
+  absolute, pathErr = path.Absolute();
+  Error err = t.ExpectTrue(pathErr == nil && absolute.IsAbsolute(), "test_absolute_resolves");
+  -> __end(runner, t);
+ }
+ state test_exists_current(TestRunner runner, TestContext t) {
+  Path path = Path.New(".");
+  bool exists; Err pathErr;
+  exists, pathErr = path.Exists();
+  Error err = t.ExpectTrue(pathErr == nil && exists, "test_exists_current");
+  -> __end(runner, t);
+ }
+ state test_is_directory_current(TestRunner runner, TestContext t) {
+  Path path = Path.New(".");
+  bool result; Err pathErr;
+  result, pathErr = path.IsDirectory();
+  Error err = t.ExpectTrue(pathErr == nil && result, "test_is_directory_current");
+  -> __end(runner, t);
+ }
+ state test_is_file_current(TestRunner runner, TestContext t) {
+  Path path = Path.New(".");
+  bool result; Err pathErr;
+  result, pathErr = path.IsFile();
+  Error err = t.ExpectTrue(pathErr == nil && !result, "test_is_file_current");
+  -> __end(runner, t);
+ }
+ state test_missing_exists(TestRunner runner, TestContext t) {
+  Path path = Path.New("__falcon_missing_path_928371__");
+  bool result; Err pathErr;
+  result, pathErr = path.Exists();
+  Error err = t.ExpectTrue(pathErr == nil && !result, "test_missing_exists");
+  -> __end(runner, t);
+ }
+ state test_missing_is_file(TestRunner runner, TestContext t) {
+  Path path = Path.New("__falcon_missing_path_928371__");
+  bool result; Err pathErr;
+  result, pathErr = path.IsFile();
+  Error err = t.ExpectTrue(!result, "test_missing_is_file");
+  -> __end(runner, t);
+ }
+ state test_missing_is_directory(TestRunner runner, TestContext t) {
+  Path path = Path.New("__falcon_missing_path_928371__");
+  bool result; Err pathErr;
+  result, pathErr = path.IsDirectory();
+  Error err = t.ExpectTrue(!result, "test_missing_is_directory");
+  -> __end(runner, t);
+ }
+}

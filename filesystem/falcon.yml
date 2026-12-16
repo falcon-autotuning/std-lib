@@ -1,0 +1,17 @@
+name: filesystem
+version: 1.0.0
+maintainer: falcon-devs
+github: falcon-autotuning/std-lib
+license: ""
+ffi:
+  build/filesystem-wrapper.so: sha256:a59c3e0da3d80abc17e2fec66010b71bfff0e50780654085864c38b75c935811
+dependencies:
+  - name: testing
+    version: 1.0.0
+    local_path: ../testing/
+  - name: error
+    version: 1.0.0
+    local_path: ../error/build/
+  - name: array
+    version: 1.0.0
+    local_path: "../collections/array/"

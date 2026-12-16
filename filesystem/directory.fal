@@ -1,5 +1,6 @@
 import "path.fal";
 import "../error/error.fal";
+import "../collections/array/array.fal";
 
 ffimport "filesystem-wrapper.cpp" (
     "-I/opt/falcon/include/"

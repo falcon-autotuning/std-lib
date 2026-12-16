@@ -41,10 +41,12 @@ static std::string unescape_pattern(const std::string &pat) {
       if (pat[i + 1] == '\\') {
         out += '\\';
         ++i;
-      } else
+      } else {
         out += pat[i];
-    } else
+      }
+    } else {
       out += pat[i];
+    }
   }
   return out;
 }
@@ -237,14 +239,18 @@ void IndexOf(const FalconParamEntry *p, int32_t pc, FalconResultSlot *out,
 }
 
 // StripAnsi(string s) -> (string result)
-// Remove ANSI/VT100 escape sequences (e.g. colour codes from the test runner).
+// Remove ANSI/VT100 escape sequences (e.g. color codes).
 void StripAnsi(const FalconParamEntry *p, int32_t pc, FalconResultSlot *out,
                int32_t *oc) {
   auto pm = unpack_params(p, pc);
   auto s = std::get<std::string>(pm.at("s"));
-  static const std::regex ansi_re(R"(\\033\[[0-9;?]*[ -/]*[@-~])");
+
+  // Match ANSI CSI escape sequences:
+  // ESC [ parameters intermediate final
+  static const std::regex ansi_re("\x1B\\[[0-?]*[ -/]*[@-~]");
+
   std::string result = std::regex_replace(s, ansi_re, "");
-  result.erase(std::remove(result.begin(), result.end(), '\\'), result.end());
+
   pack_results(FunctionResult{result}, out, 16, oc);
 }
 

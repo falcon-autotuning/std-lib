@@ -28,13 +28,15 @@ SI make_err(const std::string &msg) {
   value->set_field("fatal", false);
   return value;
 }
-static SI make_nil_err() { return nullptr; }
 void pack_error(const std::string &op, const std::error_code &ec,
                 FalconResultSlot *out, int32_t *oc) {
-  pack_results(
-      FunctionResult{ec ? make_err("Directory." + op + ": " + ec.message())
-                        : SI{}},
-      out, 16, oc);
+  if (ec) {
+    pack_results(
+        FunctionResult{make_err("Directory." + op + ": " + ec.message())}, out,
+        16, oc);
+  } else {
+    pack_results(FunctionResult{nullptr}, out, 16, oc);
+  }
 }
 static SI directory_error(const std::string &operation,
                           const std::string &message) {
@@ -47,9 +49,12 @@ std::string string_arg(const FalconParamEntry *p, int32_t pc,
 }
 void error_result(const std::string &op, const std::error_code &ec,
                   FalconResultSlot *out, int32_t *oc) {
-  pack_results(
-      FunctionResult{ec ? make_err("File." + op + ": " + ec.message()) : SI{}},
-      out, 16, oc);
+  if (ec) {
+    pack_results(FunctionResult{make_err("File." + op + ": " + ec.message())},
+                 out, 16, oc);
+  } else {
+    pack_results(FunctionResult{nullptr}, out, 16, oc);
+  }
 }
 std::string path_arg(const FalconParamEntry *p, int32_t pc, const char *name) {
   auto pm = unpack_params(p, pc);
@@ -93,24 +98,49 @@ void STRUCTPathNormalize(SIGNATURE) {
 }
 void STRUCTPathAbsolute(SIGNATURE) {
   std::error_code ec;
+
   auto value = fs::absolute(fs::path(path_arg(p, pc, "this")), ec);
-  PACK(ec ? SI{} : make_path(value),
-       ec ? make_err("Path.Absolute: " + ec.message()) : SI{});
+
+  if (ec) {
+    PACK(nullptr, make_err("Path.Absolute: " + ec.message()));
+  } else {
+    PACK(make_path(value), nullptr);
+  }
 }
 void STRUCTPathExists(SIGNATURE) {
   std::error_code ec;
+
   bool value = fs::exists(path_arg(p, pc, "this"), ec);
-  PACK(value, ec ? make_err("Path.Exists: " + ec.message()) : SI{});
+
+  if (ec) {
+    PACK(false, make_err("Path.Exists: " + ec.message()));
+  } else {
+    PACK(value, nullptr);
+  }
 }
+
 void STRUCTPathIsFile(SIGNATURE) {
   std::error_code ec;
+
   bool value = fs::is_regular_file(path_arg(p, pc, "this"), ec);
-  PACK(value, ec ? make_err("Path.IsFile: " + ec.message()) : SI{});
+
+  if (ec) {
+    PACK(false, make_err("Path.IsFile: " + ec.message()));
+  } else {
+    PACK(value, nullptr);
+  }
 }
+
 void STRUCTPathIsDirectory(SIGNATURE) {
   std::error_code ec;
+
   bool value = fs::is_directory(path_arg(p, pc, "this"), ec);
-  PACK(value, ec ? make_err("Path.IsDirectory: " + ec.message()) : SI{});
+
+  if (ec) {
+    PACK(false, make_err("Path.IsDirectory: " + ec.message()));
+  } else {
+    PACK(value, nullptr);
+  }
 }
 void STRUCTFileReadText(SIGNATURE) {
   auto path = path_arg(p, pc, "path");
@@ -125,107 +155,212 @@ void STRUCTFileReadText(SIGNATURE) {
     PACK(std::string{}, make_err("File.ReadText: read failed: " + path));
     return;
   }
-  PACK(content, SI{});
+  PACK(content, nullptr);
 }
 void STRUCTFileWriteText(SIGNATURE) {
-  auto path = path_arg(p, pc, "path");
-  auto content = string_arg(p, pc, "content");
+  const auto path = path_arg(p, pc, "path");
+  const auto content = string_arg(p, pc, "content");
+
   if (content.size() >
       static_cast<size_t>(std::numeric_limits<std::streamsize>::max())) {
     PACK(make_err("File.WriteText: content too large"));
     return;
   }
+
   std::ofstream file(path, std::ios::binary | std::ios::trunc);
-  if (!file) {
+
+  if (!file.is_open()) {
     PACK(make_err("File.WriteText: cannot open " + path));
     return;
   }
+
   file.write(content.data(), static_cast<std::streamsize>(content.size()));
+
+  if (!file.good()) {
+    PACK(make_err("File.WriteText: write failed: " + path));
+    return;
+  }
+
   file.close();
-  PACK(file ? SI{} : make_err("File.WriteText: write failed: " + path));
+
+  if (file.fail()) {
+    PACK(make_err("File.WriteText: close failed: " + path));
+    return;
+  }
+
+  PACK(nullptr);
 }
 void STRUCTFileAppendText(SIGNATURE) {
-  auto path = path_arg(p, pc, "path");
-  auto content = string_arg(p, pc, "content");
+  const auto path = path_arg(p, pc, "path");
+  const auto content = string_arg(p, pc, "content");
+
   if (content.size() >
       static_cast<size_t>(std::numeric_limits<std::streamsize>::max())) {
     PACK(make_err("File.AppendText: content too large"));
     return;
   }
+
   std::ofstream file(path, std::ios::binary | std::ios::app);
-  if (!file) {
+
+  if (!file.is_open()) {
     PACK(make_err("File.AppendText: cannot open " + path));
     return;
   }
+
   file.write(content.data(), static_cast<std::streamsize>(content.size()));
+
+  if (!file.good()) {
+    PACK(make_err("File.AppendText: write failed: " + path));
+    return;
+  }
+
   file.close();
-  PACK(file ? SI{} : make_err("File.AppendText: write failed: " + path));
+
+  if (file.fail()) {
+    PACK(make_err("File.AppendText: close failed: " + path));
+    return;
+  }
+
+  PACK(nullptr);
 }
 void STRUCTFileReadBytes(SIGNATURE) {
-  auto path = path_arg(p, pc, "path");
+  const auto path = path_arg(p, pc, "path");
+
   std::ifstream file(path, std::ios::binary);
-  if (!file) {
-    PACK(SI{}, make_err("File.ReadBytes: cannot open " + path));
+
+  if (!file.is_open()) {
+    PACK(nullptr, make_err("File.ReadBytes: cannot open " + path));
     return;
   }
-  auto array = std::make_shared<ArrayValue>();
+
+  auto array = std::make_shared<ArrayValue>("int");
+
   char ch;
-  while (file.get(ch))
-    array->elements.push_back(
-        static_cast<int64_t>(static_cast<unsigned char>(ch)));
+
+  while (file.get(ch)) {
+    const int64_t value = static_cast<int64_t>(static_cast<unsigned char>(ch));
+
+    array->elements.push_back(value);
+  }
+
   if (file.bad()) {
-    PACK(SI{}, make_err("File.ReadBytes: read failed: " + path));
+    PACK(nullptr, make_err("File.ReadBytes: read failed: " + path));
     return;
   }
+
   auto result = std::make_shared<StructInstance>("Array<int>");
+
   result->native_handle = std::static_pointer_cast<void>(array);
-  PACK(result, SI{});
+
+  PACK(result, nullptr);
 }
 void STRUCTFileWriteBytes(SIGNATURE) {
-  auto path = path_arg(p, pc, "path");
-  auto array = get_opaque<ArrayValue>(p, pc, "bytes");
-  std::vector<char> bytes;
-  bytes.reserve(array->elements.size());
-  for (const auto &element : array->elements) {
-    int64_t value = std::get<int64_t>(element);
-    if (value < 0 || value > 255) {
-      PACK(make_err("File.WriteBytes: byte outside [0,255]"));
+  try {
+    auto path = path_arg(p, pc, "path");
+
+    auto array = get_opaque<ArrayValue>(p, pc, "bytes");
+
+    if (!array) {
+      PACK(make_err("File.WriteBytes: null Array<int> handle"));
       return;
     }
-    bytes.push_back(static_cast<char>(static_cast<unsigned char>(value)));
+
+    std::vector<char> bytes;
+
+    bytes.reserve(array->elements.size());
+
+    for (size_t i = 0; i < array->elements.size(); ++i) {
+      const RuntimeValue &element = array->elements[i];
+
+      if (std::holds_alternative<std::nullptr_t>(element)) {
+        PACK(make_err("File.WriteBytes: element " + std::to_string(i) +
+                      " is nil; expected int"));
+        return;
+      }
+
+      const auto *integer = std::get_if<int64_t>(&element);
+
+      if (!integer) {
+        PACK(make_err("File.WriteBytes: element " + std::to_string(i) +
+                      " has type " + get_runtime_type_name(element) +
+                      "; expected int"));
+        return;
+      }
+
+      if (*integer < 0 || *integer > 255) {
+        PACK(make_err("File.WriteBytes: element " + std::to_string(i) +
+                      " must be between 0 and 255"));
+        return;
+      }
+
+      bytes.push_back(static_cast<char>(static_cast<unsigned char>(*integer)));
+    }
+
+    if (bytes.size() >
+        static_cast<size_t>(std::numeric_limits<std::streamsize>::max())) {
+      PACK(make_err("File.WriteBytes: data too large"));
+      return;
+    }
+
+    std::ofstream file(path, std::ios::binary | std::ios::trunc);
+
+    if (!file.is_open()) {
+      PACK(make_err("File.WriteBytes: cannot open " + path));
+      return;
+    }
+
+    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+
+    if (!file.good()) {
+      PACK(make_err("File.WriteBytes: write failed: " + path));
+      return;
+    }
+
+    file.close();
+
+    if (file.fail()) {
+      PACK(make_err("File.WriteBytes: close failed: " + path));
+      return;
+    }
+
+    PACK(nullptr);
+
+  } catch (const std::exception &e) {
+    PACK(make_err(std::string("File.WriteBytes: ") + e.what()));
   }
-  if (bytes.size() >
-      static_cast<size_t>(std::numeric_limits<std::streamsize>::max())) {
-    PACK(make_err("File.WriteBytes: data too large"));
-    return;
-  }
-  std::ofstream file(path, std::ios::binary | std::ios::trunc);
-  if (!file) {
-    PACK(make_err("File.WriteBytes: cannot open " + path));
-    return;
-  }
-  file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-  file.close();
-  PACK(file ? SI{} : make_err("File.WriteBytes: write failed: " + path));
 }
 void STRUCTFileRemove(SIGNATURE) {
-  auto path = path_arg(p, pc, "path");
+  const auto path = path_arg(p, pc, "path");
+
   std::error_code ec;
-  auto status = fs::symlink_status(path, ec);
+
+  const auto status = fs::symlink_status(path, ec);
+
   if (ec) {
-    error_result("Remove", ec, out, oc);
+    PACK(make_err("File.Remove: symlink_status failed for '" + path +
+                  "': " + ec.message()));
     return;
   }
+
   if (fs::is_directory(status)) {
-    PACK(make_err("File.Remove: path is a directory"));
+    PACK(make_err("File.Remove: path is a directory: " + path));
     return;
   }
-  bool removed = fs::remove(path, ec);
+
+  const bool removed = fs::remove(path, ec);
+
   if (ec) {
-    error_result("Remove", ec, out, oc);
+    PACK(make_err("File.Remove: remove failed for '" + path +
+                  "': " + ec.message()));
     return;
   }
-  PACK(removed ? SI{} : make_err("File.Remove: file not found: " + path));
+
+  if (!removed) {
+    PACK(make_err("File.Remove: filesystem reported no removal: " + path));
+    return;
+  }
+
+  PACK(nullptr);
 }
 void STRUCTFileCopy(SIGNATURE) {
   auto source = path_arg(p, pc, "source");
@@ -290,7 +425,7 @@ void STRUCTDirectoryList(SIGNATURE) {
   std::error_code ec;
   fs::directory_iterator it(path_arg(p, pc, "path"), ec), end;
   if (ec) {
-    PACK(SI{}, make_err("Directory.List: " + ec.message()));
+    PACK(nullptr, make_err("Directory.List: " + ec.message()));
     return;
   }
   std::vector<fs::path> paths;
@@ -300,7 +435,7 @@ void STRUCTDirectoryList(SIGNATURE) {
     paths.push_back(it->path());
   }
   if (ec) {
-    PACK(SI{}, make_err("Directory.List: " + ec.message()));
+    PACK(nullptr, make_err("Directory.List: " + ec.message()));
     return;
   }
   std::sort(paths.begin(), paths.end());
@@ -309,7 +444,7 @@ void STRUCTDirectoryList(SIGNATURE) {
     array->elements.push_back(make_path(path));
   auto result = std::make_shared<StructInstance>("Array<Path>");
   result->native_handle = std::static_pointer_cast<void>(array);
-  PACK(result, SI{});
+  PACK(result, nullptr);
 }
 // WorkingDirectory() -> (Path path, Err err)
 void STRUCTDirectoryWorkingDirectory(const FalconParamEntry *params,
@@ -321,7 +456,7 @@ void STRUCTDirectoryWorkingDirectory(const FalconParamEntry *params,
   try {
     const std::string directory = Runtime::working_directory();
 
-    pack_results(FunctionResult{make_path(directory), make_nil_err()}, out, 16,
+    pack_results(FunctionResult{make_path(directory), nullptr}, out, 16,
                  out_count);
 
   } catch (const std::exception &e) {
@@ -332,22 +467,16 @@ void STRUCTDirectoryWorkingDirectory(const FalconParamEntry *params,
 }
 
 // ScriptDirectory() -> (Path path, Err err)
-void STRUCTDirectoryScriptDirectory(const FalconParamEntry *params,
-                                    int32_t param_count, FalconResultSlot *out,
-                                    int32_t *out_count) {
-  (void)params;
-  (void)param_count;
-
+void STRUCTDirectoryScriptDirectory(SIGNATURE) {
   try {
     const std::string directory = Runtime::script_directory();
 
-    pack_results(FunctionResult{make_path(directory), make_nil_err()}, out, 16,
-                 out_count);
+    pack_results(FunctionResult{make_path(directory), nullptr}, out, 16, oc);
 
   } catch (const std::exception &e) {
     pack_results(
         FunctionResult{nullptr, directory_error("ScriptDirectory", e.what())},
-        out, 16, out_count);
+        out, 16, oc);
   }
 }
 // SetWorkingDirectory(path: Path) -> (Err err)
@@ -372,7 +501,7 @@ void STRUCTDirectorySetWorkingDirectory(const FalconParamEntry *params,
 
     Runtime::set_working_directory(directory);
 
-    pack_results(FunctionResult{make_nil_err()}, out, 16, out_count);
+    pack_results(FunctionResult{nullptr}, out, 16, out_count);
 
   } catch (const std::exception &e) {
     pack_results(
