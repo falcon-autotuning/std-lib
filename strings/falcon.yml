@@ -4,7 +4,7 @@ maintainer: falcon-devs
 github: falcon-autotuning/std-lib
 license: ""
 ffi:
-  build/strings-wrapper.so: sha256:4b8119a528d4119c3d835ef9e8b68dcfd52e6ccd308300bca5920330752982c4
+  build/strings-wrapper.so: sha256:33a4cd0e92e8bef3e16be0f88616e70dae0bd76fb399fddfc5a9de5f1db954df
 dependencies:
   - name: array
     version: 1.0.0
