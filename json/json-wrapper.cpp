@@ -9,11 +9,12 @@
 using namespace falcon::typing;
 using namespace falcon::typing::ffi::wrapper;
 
-using JsonSP = std::shared_ptr<nlohmann::json>;
+using Json = nlohmann::ordered_json;
+using JsonSP = std::shared_ptr<Json>;
 
 static JsonSP get_json(const FalconParamEntry *p, int32_t pc,
                        const char *key = "this") {
-  return get_opaque<nlohmann::json>(p, pc, key);
+  return get_opaque<Json>(p, pc, key);
 }
 
 static std::shared_ptr<StructInstance> make_json(JsonSP json) {
@@ -88,22 +89,21 @@ extern "C" {
 
 void STRUCTJSONNewNull(const FalconParamEntry *, int32_t, FalconResultSlot *out,
                        int32_t *oc) {
-  auto json = std::make_shared<nlohmann::json>(nullptr);
+  auto json = std::make_shared<Json>(nullptr);
 
   pack_results(FunctionResult{make_json(json)}, out, 16, oc);
 }
 
 void STRUCTJSONNewObject(const FalconParamEntry *, int32_t,
                          FalconResultSlot *out, int32_t *oc) {
-  pack_results(FunctionResult{make_json(
-                   std::make_shared<nlohmann::json>(nlohmann::json::object()))},
-               out, 16, oc);
+  pack_results(
+      FunctionResult{make_json(std::make_shared<Json>(Json::object()))}, out,
+      16, oc);
 }
 
 void STRUCTJSONNewArray(const FalconParamEntry *, int32_t,
                         FalconResultSlot *out, int32_t *oc) {
-  pack_results(FunctionResult{make_json(
-                   std::make_shared<nlohmann::json>(nlohmann::json::array()))},
+  pack_results(FunctionResult{make_json(std::make_shared<Json>(Json::array()))},
                out, 16, oc);
 }
 
@@ -113,7 +113,7 @@ void STRUCTJSONNewString(const FalconParamEntry *p, int32_t pc,
 
   auto value = std::get<std::string>(pm.at("value"));
 
-  auto json = std::make_shared<nlohmann::json>(value);
+  auto json = std::make_shared<Json>(value);
 
   pack_results(FunctionResult{make_json(json)}, out, 16, oc);
 }
@@ -124,7 +124,7 @@ void STRUCTJSONNewInt(const FalconParamEntry *p, int32_t pc,
 
   int64_t value = std::get<int64_t>(pm.at("value"));
 
-  auto json = std::make_shared<nlohmann::json>(value);
+  auto json = std::make_shared<Json>(value);
 
   pack_results(FunctionResult{make_json(json)}, out, 16, oc);
 }
@@ -135,7 +135,7 @@ void STRUCTJSONNewFloat(const FalconParamEntry *p, int32_t pc,
 
   double value = std::get<double>(pm.at("value"));
 
-  auto json = std::make_shared<nlohmann::json>(value);
+  auto json = std::make_shared<Json>(value);
 
   pack_results(FunctionResult{make_json(json)}, out, 16, oc);
 }
@@ -146,7 +146,7 @@ void STRUCTJSONNewBool(const FalconParamEntry *p, int32_t pc,
 
   bool value = std::get<bool>(pm.at("value"));
 
-  auto json = std::make_shared<nlohmann::json>(value);
+  auto json = std::make_shared<Json>(value);
 
   pack_results(FunctionResult{make_json(json)}, out, 16, oc);
 }
@@ -159,7 +159,7 @@ void STRUCTJSONParse(const FalconParamEntry *p, int32_t pc,
 
   try {
 
-    auto json = std::make_shared<nlohmann::json>(nlohmann::json::parse(text));
+    auto json = std::make_shared<Json>(Json::parse(text));
 
     pack_results(FunctionResult{make_json(json), nullptr}, out, 16, oc);
 
@@ -290,9 +290,8 @@ void STRUCTJSONGet(const FalconParamEntry *p, int32_t pc, FalconResultSlot *out,
   }
 
   pack_results(
-      FunctionResult{make_json(std::make_shared<nlohmann::json>(*iter)),
-                     nullptr},
-      out, 16, oc);
+      FunctionResult{make_json(std::make_shared<Json>(*iter)), nullptr}, out,
+      16, oc);
 }
 
 void STRUCTJSONErase(const FalconParamEntry *p, int32_t pc,
@@ -365,7 +364,7 @@ void STRUCTJSONGetIndex(const FalconParamEntry *p, int32_t pc,
     return;
   }
 
-  pack_results(FunctionResult{make_json(std::make_shared<nlohmann::json>(
+  pack_results(FunctionResult{make_json(std::make_shared<Json>(
                                   (*json)[static_cast<size_t>(index)])),
                               nullptr},
                out, 16, oc);

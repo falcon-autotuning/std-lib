@@ -4,7 +4,7 @@ maintainer: falcon-devs
 github: falcon-autotuning/std-lib
 license: ""
 ffi:
-  build/json-wrapper.so: sha256:d9dbcec1e45eaed825363bdd1c7a58df7730569f5e76730374dc53b29ad70543
+  build/json-wrapper.so: sha256:c1552b2baadd25478a8a4d1f41edf7d0987c3b74ab598b3beddb8724ce3f0c08
 dependencies:
   - name: array
     version: 1.0.0

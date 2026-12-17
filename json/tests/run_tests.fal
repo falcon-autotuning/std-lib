@@ -615,4 +615,29 @@ autotuner JSONConversionTests -> (int passed, int failed) {
         -> __end(runner, t);
     }
 
+    state test_JSON_preserves_key_order(TestRunner runner, TestContext t) {
+        string original =
+            "{\"value0\":0,\"value1\":1,\"value2\":2,\"value10\":10}";
+
+        JSON parsed;
+        Err err;
+
+        parsed, err = JSON.Parse(original);
+
+        Error e0 = t.ExpectTrue(
+            err == nil,
+            "JSON parsing succeeds"
+        );
+
+        string restored = parsed.Dump();
+
+        Error e1 = t.ExpectStrEq(
+            original,
+            restored,
+            "JSON preserves object key insertion order"
+        );
+
+        -> __end(runner, t);
+    }
+
 }
