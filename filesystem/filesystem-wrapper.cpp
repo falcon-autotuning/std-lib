@@ -58,8 +58,38 @@ void error_result(const std::string &op, const std::error_code &ec,
 }
 std::string path_arg(const FalconParamEntry *p, int32_t pc, const char *name) {
   auto pm = unpack_params(p, pc);
-  auto path = std::get<SI>(pm.at(name));
-  return std::get<std::string>(path->get_field("_value"));
+
+  auto it = pm.find(name);
+
+  if (it == pm.end()) {
+    throw std::runtime_error("Filesystem FFI: missing parameter '" +
+                             std::string(name) + "'");
+  }
+
+  const auto *path = std::get_if<SI>(&it->second);
+
+  if (!path) {
+    throw std::runtime_error("Filesystem FFI: parameter '" + std::string(name) +
+                             "' expected Path, received " +
+                             get_runtime_type_name(it->second));
+  }
+
+  if (!*path) {
+    throw std::runtime_error("Filesystem FFI: parameter '" + std::string(name) +
+                             "' is a null Path");
+  }
+
+  RuntimeValue value = (*path)->get_field("_value");
+
+  const auto *str = std::get_if<std::string>(&value);
+
+  if (!str) {
+    throw std::runtime_error(
+        "Filesystem FFI: Path._value expected string, received " +
+        get_runtime_type_name(value));
+  }
+
+  return *str;
 }
 #define PACK(...) pack_results(FunctionResult{__VA_ARGS__}, out, 16, oc)
 #define SIGNATURE                                                              \
@@ -108,14 +138,23 @@ void STRUCTPathAbsolute(SIGNATURE) {
   }
 }
 void STRUCTPathExists(SIGNATURE) {
-  std::error_code ec;
+  try {
+    const std::string path = path_arg(p, pc, "this");
 
-  bool value = fs::exists(path_arg(p, pc, "this"), ec);
+    std::error_code ec;
 
-  if (ec) {
-    PACK(false, make_err("Path.Exists: " + ec.message()));
-  } else {
-    PACK(value, nullptr);
+    const bool exists = fs::exists(fs::path(path), ec);
+
+    if (ec) {
+      PACK(false, make_err("Path.Exists: filesystem error for '" + path +
+                           "': " + ec.message()));
+      return;
+    }
+
+    PACK(exists, nullptr);
+
+  } catch (const std::exception &e) {
+    PACK(false, make_err(std::string("Path.Exists: ") + e.what()));
   }
 }
 

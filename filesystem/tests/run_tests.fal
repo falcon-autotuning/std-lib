@@ -712,4 +712,114 @@ autotuner PathFilesystemTests -> (int passed, int failed) {
   Error err = t.ExpectTrue(!result, "test_missing_is_directory");
   -> __end(runner, t);
  }
+    state test_exists_missing_nested(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Path path = Path.New(
+            "tests/fixtures/does-not-exist-bootstrap.json"
+        );
+
+        bool exists;
+        Err pathErr;
+
+        exists, pathErr = path.Exists();
+
+        Error err = t.ExpectTrue(
+            pathErr == nil && !exists,
+            "Missing nested file returns false without error"
+        );
+
+        -> __end(runner, t);
+    }
+    state test_exists_repeated(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Path path = Path.New(
+            "__falcon_missing_path_928371__"
+        );
+
+        bool first;
+        bool second;
+
+        Err firstErr;
+        Err secondErr;
+
+        first, firstErr = path.Exists();
+        second, secondErr = path.Exists();
+
+        Error err = t.ExpectTrue(
+            firstErr == nil &&
+            secondErr == nil &&
+            !first &&
+            !second,
+            "Repeated Path.Exists calls"
+        );
+
+        -> __end(runner, t);
+    }
+    state test_exists_in_conditional(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Path path = Path.New(
+            "__falcon_missing_path_928371__"
+        );
+
+        bool missing = false;
+
+        bool exists;
+        Err pathErr;
+
+        exists, pathErr = path.Exists();
+
+        if (pathErr == nil && !exists) {
+            missing = true;
+        }
+
+        Error err = t.ExpectTrue(
+            missing,
+            "Path.Exists result used in conditional"
+        );
+
+        -> __end(runner, t);
+    }
+    state test_exists_nested_file(
+        TestRunner runner,
+        TestContext t
+    ) {
+        Path path = Path.New(
+            "__falcon_fs_test_928371___nested_exists/file.txt"
+        );
+
+        Err createErr = Directory.CreateAll(
+            path.Parent()
+        );
+
+        Err writeErr = File.WriteText(
+            path,
+            "test"
+        );
+
+        bool exists;
+        Err existsErr;
+
+        exists, existsErr = path.Exists();
+
+        Err removeErr = Directory.RemoveAll(
+            path.Parent()
+        );
+
+        Error err = t.ExpectTrue(
+            createErr == nil &&
+            writeErr == nil &&
+            existsErr == nil &&
+            exists &&
+            removeErr == nil,
+            "Path.Exists recognizes nested file"
+        );
+
+        -> __end(runner, t);
+    }
 }

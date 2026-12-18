@@ -4,7 +4,7 @@ maintainer: falcon-devs
 github: falcon-autotuning/std-lib
 license: ""
 ffi:
-  build/filesystem-wrapper.so: sha256:a59c3e0da3d80abc17e2fec66010b71bfff0e50780654085864c38b75c935811
+  build/filesystem-wrapper.so: sha256:9cfc6335c019b781f0adcabd33527f97f5da45c65b005de47b9735197990be8a
 dependencies:
   - name: testing
     version: 1.0.0
